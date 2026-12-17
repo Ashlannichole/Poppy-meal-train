@@ -89,6 +89,10 @@
   .cell.is-due:not(.taken) { border: 1.5px dashed var(--sage-dark); }
   .cell .due { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; }
   .grid.estimate .cell.open { border-style: dashed; }
+  .add-night { text-align: center; background: var(--paper); border: 1.5px dashed var(--sage); border-radius: var(--radius);
+               padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .add-night span { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .add-night .btn { flex: none; white-space: normal; }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
@@ -180,6 +184,7 @@
     <div class="progress"><span id="progressText">Loading…</span><div class="bar"><i id="progressBar"></i></div></div>
 
     <main id="calendar"><p class="status">Loading the calendar…</p></main>
+    <div id="addNight"></div>
 
     <section class="card">
       <h2 class="dot">Who's bringing what</h2>
@@ -241,7 +246,7 @@ const CONFIG = {
   dueDate: "2026-12-22",
   estimatedHome: "2026-12-24",                // best guess for Night 1 until you set the real date
   nights: 14,                                 // how many nights of meals
-  blockedDates: ["2026-12-24", "2026-12-25"], // no meals these days; nights skip over them
+  blockedDates: ["2026-12-24", "2026-12-25", "2026-12-31"], // no meals these days; nights skip over them
 
   details: [
     ["Feeding", "2 adults"],
@@ -300,8 +305,10 @@ function dateOf(night) {
 function nightOf(day) {
   if (isBlocked(day) || day < night1()) return null;
   let n = 0; for (let d = night1(); d <= day; d = addDays(d, 1)) if (!isBlocked(d)) n++;
-  return n <= CONFIG.nights ? n : null;
+  return n <= maxNight() ? n : null;
 }
+// The planned nights, plus any extra nights people added past the end.
+const maxNight = () => Math.max(CONFIG.nights, ...Object.keys(signups).map(Number));
 
 /* ---------- Supabase REST (no library needed) ---------- */
 const BASE = () => CONFIG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
@@ -441,25 +448,31 @@ function renderMonth(year, month, today, mine, rangeStart, rangeEnd) {
     const nt = n ? `<span class="nt">N${n}</span>` : "";
     if (s) cells += `<button class="cell taken${cls}" data-taken="${n}" aria-label="Night ${n}, ${esc(longDate(day))}: ${esc(s.name)} is bringing ${esc(s.meal)}">${due}<span class="n">${d}</span>${nt}<span class="tag">${esc(firstName(s.name))}</span></button>`;
     else if (n && !past) cells += `<button class="cell open${cls}" data-open="${n}" aria-label="Night ${n}, ${esc(longDate(day))}: open, tap to sign up">${due}<span class="n">${d}</span>${nt}<span class="tag">+</span></button>`;
-    else if (isBlocked(day)) cells += `<div class="cell off holiday${cls}" title="No meals: holiday">${due}<span class="n">${d}</span><span class="tag">🎄</span></div>`;
+    else if (isBlocked(day)) cells += `<div class="cell off holiday${cls}" title="No meals: holiday">${due}<span class="n">${d}</span><span class="tag">${day.endsWith("12-31") ? "🥂" : "🎄"}</span></div>`;
     else cells += `<div class="cell off${cls}">${due}<span class="n">${d}</span></div>`;
   }
   return `<section class="card month"><h2 class="month-title">${MON_LONG[month]} ${year}</h2>
     <div class="grid${confirmed() ? "" : " estimate"}">${cells}</div>
-    <div class="legend"><span><i class="sw" style="background:#fff;border:1px ${confirmed() ? "solid" : "dashed"} var(--sage)"></i>Open</span><span><i class="sw" style="background:var(--sage)"></i>Claimed</span><span>${DUE_ICON.replace('class="due"', 'width="14" height="14"')}Due date</span>${CONFIG.blockedDates.some(b => b.slice(0, 7) === `${year}-${String(month + 1).padStart(2, "0")}`) ? `<span>🎄 Off for the holiday</span>` : ""}</div></section>`;
+    <div class="legend"><span><i class="sw" style="background:#fff;border:1px ${confirmed() ? "solid" : "dashed"} var(--sage)"></i>Open</span><span><i class="sw" style="background:var(--sage)"></i>Claimed</span><span>${DUE_ICON.replace('class="due"', 'width="14" height="14"')}Due date</span>${CONFIG.blockedDates.some(b => b.slice(0, 7) === `${year}-${String(month + 1).padStart(2, "0")}`) ? `<span>🎄🥂 Off for the holidays</span>` : ""}</div></section>`;
 }
 
 function render() {
   renderBanners();
   const today = isoDay(new Date()), mine = myNights();
   // Show the months that hold the due date and every night.
-  const first = [CONFIG.dueDate, dateOf(1)].sort()[0], last = [CONFIG.dueDate, dateOf(CONFIG.nights)].sort()[1];
+  const first = [CONFIG.dueDate, dateOf(1)].sort()[0], last = [CONFIG.dueDate, dateOf(maxNight())].sort()[1];
   let html = "";
   for (let d = parseDay(first.slice(0, 8) + "01"); d <= parseDay(last); d.setMonth(d.getMonth() + 1)) html += renderMonth(d.getFullYear(), d.getMonth(), today, mine, first, last);
   $("calendar").innerHTML = html;
 
   const claimed = Object.keys(signups).filter(n => n <= CONFIG.nights).length;
-  $("progressText").textContent = `${claimed} of ${CONFIG.nights} nights covered`;
+  const extra = Object.keys(signups).length - claimed;
+  $("progressText").textContent = `${claimed} of ${CONFIG.nights} nights covered` + (extra ? ` · +${extra} extra night${extra > 1 ? "s" : ""} 💚` : "");
+  const next = maxNight() + 1;
+  $("addNight").innerHTML = `<div class="add-night"><b>Want to help a little later?</b>
+    <span>Add an extra night after the ones above.</span>
+    <button class="btn primary" id="addBtn">+ Add Night ${next} · ${confirmed() ? "" : "around "}${esc(shortDate(dateOf(next)))}</button></div>`;
+  $("addBtn").onclick = () => openForm(next);
   $("progressBar").style.width = `${Math.round(claimed / CONFIG.nights * 100)}%`;
 
   const rows = Object.values(signups).sort((a, b) => a.night - b.night);
@@ -576,7 +589,9 @@ function smsLink(r) {
   return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
 }
 
+let rowsNights = [];
 function renderOrgList(rows) {
+  rowsNights = rows.map(r => r.night);
   if (!rows.length) { $("orgList").innerHTML = `<p class="empty">No sign-ups yet.</p>`; return; }
   $("orgList").innerHTML = rows.map(r => `<div class="org-row">
       <div class="top"><span>${esc(r.name)}</span><span>Night ${r.night} · ${esc(shortDate(dateOf(r.night)))}${confirmed() ? "" : " (est.)"}</span></div>
@@ -588,7 +603,7 @@ function renderOrgList(rows) {
         <button class="btn small" data-del="${r.night}">Remove</button>
       </div></div>`).join("");
   document.querySelectorAll("[data-move]").forEach(b => b.onclick = async () => {
-    const from = +b.dataset.move, to = parseInt(prompt(`Move to which night? (1–${CONFIG.nights})`), 10);
+    const from = +b.dataset.move, to = parseInt(prompt(`Move to which night? (1–${Math.max(CONFIG.nights, ...rowsNights) + 1})`), 10);
     if (!to || to === from) return;
     try { await DB.move(pass, from, to); renderOrgList(await DB.orgList(pass)); }
     catch { alert(`Night ${to} is already taken. Move or remove that person first.`); }

@@ -5,7 +5,7 @@ const SUPABASE_KEY = "sb_publishable_0ghYa9cSjd3cumUUhpLZYQ_yojFi_xl"; // public
 const TZ = "America/Chicago";
 const DROP_START = "17:00", DROP_END = "18:30";
 const TITLE = "Bring dinner for Baby Poppy's family";
-const BLOCKED = ["2026-12-24", "2026-12-25"]; // keep in sync with blockedDates in index.html
+const BLOCKED = ["2026-12-24", "2026-12-25", "2026-12-31"]; // keep in sync with blockedDates in index.html
 const NOTE = "Disposable containers mean no dishes to return. Send a quick text when you drop off.";
 
 async function get(path) {
