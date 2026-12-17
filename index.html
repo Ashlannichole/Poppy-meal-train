@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meal Train for Baby Poppy</title>
+<meta name="description" content="Pick a night to bring a meal for the new family.">
+<meta property="og:title" content="Meal Train for Baby Poppy 🌿">
+<meta property="og:description" content="Pick a night to bring a meal once Poppy is home.">
+<meta name="theme-color" content="#f5eee3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5eee3; --paper: #fffaf3; --oat: #ece2d2; --line: #e2d6c3;
+    --ink: #3f3a32; --muted: #8b8173;
+    --sage: #9aae8c; --sage-light: #e3ead9; --sage-dark: #5f7552;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    background-image: radial-gradient(var(--oat) 1px, transparent 1px); background-size: 22px 22px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 26px 14px 70px; }
+  [hidden] { display: none !important; }
+
+  /* Header */
+  header { text-align: center; margin-bottom: 18px; }
+  .sprig { width: 92px; height: 70px; display: block; margin: 0 auto 2px; }
+  .photo { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px;
+           border: 4px solid var(--paper); box-shadow: 0 0 0 1px var(--line); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sage-dark); margin: 0; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(32px, 9vw, 46px); line-height: 1.05; margin: 4px 0; }
+  h1 em { font-style: italic; font-weight: 500; color: var(--sage-dark); }
+  .nickname { font-size: 13px; color: var(--muted); font-style: italic; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 auto; max-width: 460px; }
+
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 0 rgba(95,117,82,.06); }
+  .card h2 { font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; margin: 0 0 10px;
+             display: flex; align-items: center; gap: 8px; }
+  .card h2.dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sage); flex: none; }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+  dt { font-weight: 700; color: var(--sage-dark); font-size: 14px; }
+  dd { margin: 0; font-size: 15px; }
+  .note { font-size: 14.5px; margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--muted); }
+
+  /* Status banners */
+  .banner { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; font-size: 14.5px; }
+  .banner .ic { flex: none; width: 28px; height: 28px; }
+  .banner b { display: block; font-size: 15.5px; }
+  .banner.est { background: #fff; border: 1.5px dashed var(--sage); }
+  .banner.home { background: var(--sage-light); border: 1px solid var(--sage); }
+  .banner.mine { background: var(--sage-dark); color: #fff; }
+  .banner.mine .muted { color: #dfe7d8; }
+  .banner .cal-row { margin-top: 10px; }
+
+  .progress { margin: 4px 0 14px; text-align: center; font-size: 14px; color: var(--muted); }
+  .bar { height: 8px; background: var(--oat); border-radius: 99px; overflow: hidden; margin: 6px auto 0; max-width: 320px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--sage); border-radius: 99px; transition: width .4s; }
+
+  /* Calendar */
+  .month { padding: 16px 10px 12px; }
+  .month-title { font-family: "Fraunces", Georgia, serif; font-size: 22px; font-weight: 600; text-align: center; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .dow { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); padding-bottom: 2px; }
+  .cell { position: relative; aspect-ratio: 1 / 1.18; border-radius: 12px; padding: 4px 3px 4px; font: inherit; color: inherit;
+          text-align: center; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center;
+          min-width: 0; overflow: hidden; }
+  .cell .n { font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .cell .nt { font-size: 9.5px; font-weight: 700; letter-spacing: .02em; color: var(--muted); line-height: 1.1; }
+  .cell .tag { font-size: 10.5px; line-height: 1.15; margin-top: auto; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cell.blank { visibility: hidden; }
+  .cell.off { color: #c9bfae; }
+  .cell.open { background: #fff; border-color: var(--line); cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+  .cell.open:hover { border-color: var(--sage); background: #fbfdf8; }
+  .cell.open:active { transform: scale(.96); }
+  .cell.open .tag { color: var(--sage-dark); font-weight: 700; font-size: 16px; }
+  .cell.taken { background: var(--sage); color: #fff; cursor: pointer; border-color: var(--sage); }
+  .cell.taken .nt { color: #eef3ea; }
+  .cell.taken .tag { font-weight: 700; }
+  .cell.mine { background: var(--sage-dark); border-color: var(--sage-dark); }
+  .cell.past { opacity: .45; }
+  .cell.today { box-shadow: 0 0 0 2px var(--sage-dark) inset; }
+  .cell.is-due:not(.taken) { border: 1.5px dashed var(--sage-dark); }
+  .cell .due { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; }
+  .grid.estimate .cell.open { border-style: dashed; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+  /* List */
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: baseline; }
+  .list li:last-child { border-bottom: none; }
+  .list .d { flex: 0 0 92px; font-weight: 700; color: var(--sage-dark); font-size: 13.5px; line-height: 1.3; }
+  .list .d small { display: block; font-weight: 600; color: var(--muted); font-size: 12px; }
+  .list .w { font-size: 14.5px; min-width: 0; overflow-wrap: anywhere; flex: 1; }
+  .empty { color: var(--muted); font-size: 14.5px; margin: 0; }
+  .status { text-align: center; color: var(--muted); padding: 22px; }
+  .error { color: #9a4a33; }
+
+  /* Dialog */
+  dialog { border: none; border-radius: 22px; padding: 0; width: min(500px, 94vw); max-height: 92vh;
+           background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgba(63,58,50,.25); }
+  dialog::backdrop { background: rgba(63,58,50,.4); }
+  .sheet { padding: 22px 20px 18px; }
+  .sheet h3 { font-family: "Fraunces", serif; font-size: 23px; font-weight: 600; margin: 0 0 2px; }
+  .sheet p.when { margin: 0 0 4px; color: var(--sage-dark); font-weight: 700; }
+  .sheet p.hint { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+  .sheet .mini { width: 54px; height: 54px; display: block; margin: 0 auto 6px; }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 5px; }
+  label small { font-weight: 400; color: var(--muted); }
+  input, textarea { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; color: var(--ink);
+                    border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  input:focus, textarea:focus { outline: 2px solid var(--sage-light); border-color: var(--sage); }
+  textarea { min-height: 64px; resize: vertical; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn { flex: 1; font: inherit; font-weight: 700; font-size: 16px; border-radius: 99px; padding: 12px 14px; cursor: pointer;
+         border: 1px solid var(--line); background: #fff; color: var(--ink); text-align: center; text-decoration: none; white-space: nowrap; }
+  .btn.primary { background: var(--sage-dark); border-color: var(--sage-dark); color: #fff; }
+  .btn.primary:hover { background: #4f6444; }
+  .btn.small { font-size: 14px; padding: 8px 12px; flex: none; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .cal-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cal-row .btn { font-size: 14.5px; padding: 10px 12px; }
+  .banner.mine .cal-row .btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); color: #fff; }
+  .form-error { color: #9a4a33; font-size: 14px; margin: 10px 0 0; min-height: 1em; }
+  .center { text-align: center; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; }
+
+  /* Organizer */
+  .org-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+  .org-row .top { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+  .org-row .top span:last-child { color: var(--sage-dark); font-size: 14px; white-space: nowrap; }
+  .org-row .meta { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .org-row .actions { margin-top: 10px; }
+  .inline { display: flex; gap: 8px; align-items: center; }
+  .inline input { flex: 1; }
+  .ok { color: var(--sage-dark); font-weight: 700; font-size: 14px; min-height: 1em; margin: 8px 0 0; }
+
+  @media (max-width: 380px) {
+    .cell .n { font-size: 13px; } .cell .tag { font-size: 9.5px; } .cell .nt { font-size: 8.5px; }
+    .month { padding: 14px 6px 10px; } .grid { gap: 3px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="photo" id="photo" alt="" hidden>
+    <svg class="sprig" id="sprig" viewBox="0 0 92 70" aria-hidden="true">
+      <path d="M46 68 C46 50 44 38 46 24" stroke="#7d9270" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M45 52 C36 48 30 40 30 32 C38 34 44 42 45 52Z" fill="#9aae8c"/>
+      <path d="M46 44 C55 41 61 34 62 26 C54 28 48 35 46 44Z" fill="#b5c4a8"/>
+      <g transform="translate(46 18)"><ellipse cy="-8" rx="8" ry="9" fill="#e9dcc6"/><ellipse cx="8" rx="9" ry="8" fill="#e2d2b8"/><ellipse cy="8" rx="8" ry="9" fill="#e9dcc6"/><ellipse cx="-8" rx="9" ry="8" fill="#e2d2b8"/><circle r="5" fill="#5f7552"/></g>
+      <circle cx="20" cy="22" r="2" fill="#cbbfa9"/><circle cx="74" cy="14" r="2.5" fill="#cbbfa9"/><circle cx="70" cy="50" r="1.8" fill="#cbbfa9"/>
+    </svg>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1>Welcome, <em id="babyName"></em></h1>
+    <p class="nickname" id="nickname"></p>
+    <p class="sub" id="subtitle"></p>
+  </header>
+
+  <!-- ============ Public view ============ -->
+  <div id="publicView">
+    <div id="myBanner"></div>
+    <div id="statusBanner"></div>
+
+    <section class="card">
+      <h2 class="dot">Good to know</h2>
+      <dl id="detailsList"></dl>
+      <p class="note" id="note"></p>
+    </section>
+
+    <div class="progress"><span id="progressText">Loading…</span><div class="bar"><i id="progressBar"></i></div></div>
+
+    <main id="calendar"><p class="status">Loading the calendar…</p></main>
+
+    <section class="card">
+      <h2 class="dot">Who's bringing what</h2>
+      <div id="whoList"><p class="empty">No meals claimed yet. Be the first!</p></div>
+    </section>
+    <footer id="footer"></footer>
+  </div>
+
+  <!-- ============ Organizer view (open the page with ?organizer) ============ -->
+  <div id="orgView" hidden>
+    <section class="card" id="orgLogin">
+      <h2 class="dot">Organizer</h2>
+      <label for="o-pass">Passcode</label>
+      <div class="inline"><input id="o-pass" type="password" autocomplete="current-password"><button class="btn primary small" id="o-go">Open</button></div>
+      <p class="form-error" id="o-loginErr"></p>
+    </section>
+
+    <div id="orgPanel" hidden>
+      <section class="card">
+        <h2 class="dot">Poppy's homecoming</h2>
+        <p class="hint" style="margin:0 0 6px;color:var(--muted);font-size:14px">Set the day they get home from the hospital. That's Night 1, and every other night moves with it.</p>
+        <label for="o-home">Home on</label>
+        <div class="inline"><input id="o-home" type="date"><button class="btn primary small" id="o-save">Save</button></div>
+        <div class="actions" style="margin-top:10px"><button class="btn small" id="o-clear">Go back to estimated dates</button></div>
+        <p class="ok" id="o-homeMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2 class="dot">Address for texts</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px">Only saved on this phone. It gets added to the "Text" messages below.</p>
+        <textarea id="o-addr" placeholder="123 Main St, Dallas — cooler is on the porch"></textarea>
+      </section>
+
+      <section class="card">
+        <h2 class="dot">Volunteers</h2>
+        <div id="orgList"><p class="empty">Loading…</p></div>
+      </section>
+      <footer><a href="./" style="color:var(--sage-dark)">← Back to the public page</a></footer>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+
+<script>
+/* =====================================================================
+   EDIT THIS SECTION — everything your friends see comes from here.
+   ===================================================================== */
+const CONFIG = {
+  // From Supabase → Project Settings → API. Use the anon/publishable key (never the secret one).
+  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
+  SUPABASE_ANON_KEY: "YOUR-ANON-KEY",
+
+  babyName: "Baby Poppy",
+  nickname: "(Poppy is just a nickname until baby arrives!)",
+  parents: "Abby & Connor",
+  photo: "",                                  // optional: put e.g. "photo.jpg" in the same folder
+
+  dueDate: "2026-12-22",
+  estimatedHome: "2026-12-24",                // best guess for Night 1 until you set the real date
+  nights: 14,                                 // how many nights of meals
+
+  details: [
+    ["Feeding", "2 adults"],
+    ["Allergies", "None"],
+    ["Favorites", "Pasta, pizza, burgers, casseroles (poppy seed chicken is Abby's favorite!), breakfast tacos, coffee cake & breakfast cakes"],
+    ["No thanks", "Onions or bacon"],
+    ["Takeout", "Chili's, McDonald's, Chick-fil-A"],
+    ["Treats", "Abby loves Dutch Bros & 7 Brew (Connor just goes along for the ride 😆)"],
+    ["Drop-off", "5:00–6:30 PM, cooler on the front porch"],
+    ["Address", "Texted to you after you sign up"],
+  ],
+  note: "Disposable containers mean no dishes to return. Send a quick text when you drop off; no need to stay and visit unless they invite you in.",
+
+  dropoffStart: "17:00",
+  dropoffEnd: "18:30",
+  timezone: "America/Chicago",
+  organizer: "Ashlan",
+};
+/* ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DOW_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MON_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const parseDay = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const isoDay = (dt) => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return isoDay(d); };
+const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 86400000);
+const longDate = (s) => { const d = parseDay(s); return `${DOW_LONG[d.getDay()]}, ${MON_LONG[d.getMonth()]} ${d.getDate()}`; };
+const shortDate = (s) => { const d = parseDay(s); return `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`; };
+const firstName = (n) => String(n).trim().split(/\s+/)[0];
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+const POPPY = (size = 54, cls = "mini") => `<svg class="${cls}" width="${size}" height="${size}" viewBox="-20 -20 40 40" aria-hidden="true"><ellipse cy="-9" rx="9" ry="10" fill="#e9dcc6"/><ellipse cx="9" rx="10" ry="9" fill="#e2d2b8"/><ellipse cy="9" rx="9" ry="10" fill="#e9dcc6"/><ellipse cx="-9" rx="10" ry="9" fill="#e2d2b8"/><circle r="5.5" fill="#5f7552"/></svg>`;
+const DUE_ICON = `<svg class="due" viewBox="-7 -7 14 14" aria-label="Due date"><circle cy="-3.2" r="3" fill="#e2d2b8"/><circle cx="3.2" r="3" fill="#e9dcc6"/><circle cy="3.2" r="3" fill="#e2d2b8"/><circle cx="-3.2" r="3" fill="#e9dcc6"/><circle r="1.8" fill="#5f7552"/></svg>`;
+const CAL_IC = `<svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="20" rx="5" fill="none" stroke="#5f7552" stroke-width="2"/><path d="M3 11h22M9 3v5M19 3v5" stroke="#5f7552" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* ---------- State ---------- */
+const params = new URLSearchParams(location.search);
+const DEMO = params.has("demo");
+let signups = {};            // night -> {night, name, meal}
+let homecoming = null;       // "YYYY-MM-DD" once set by the organizer
+
+const confirmed = () => !!homecoming;
+const night1 = () => homecoming || CONFIG.estimatedHome;
+const dateOf = (night) => addDays(night1(), night - 1);
+const nightOf = (day) => { const n = daysBetween(night1(), day) + 1; return n >= 1 && n <= CONFIG.nights ? n : null; };
+
+/* ---------- Supabase REST (no library needed) ---------- */
+const BASE = () => CONFIG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
+function headers(extra = {}) {
+  const h = { apikey: CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json", ...extra };
+  if (CONFIG.SUPABASE_ANON_KEY.startsWith("eyJ")) h.Authorization = `Bearer ${CONFIG.SUPABASE_ANON_KEY}`; // legacy anon keys
+  return h;
+}
+async function api(path, opts = {}) {
+  const res = await fetch(BASE() + path, { ...opts, headers: headers(opts.headers) });
+  if (!res.ok) {
+    let msg = ""; try { msg = (await res.json()).message || ""; } catch {}
+    const err = new Error(msg || `Something went wrong (${res.status})`); err.status = res.status; throw err;
+  }
+  const text = await res.text(); return text ? JSON.parse(text) : null;
+}
+const rpc = (fn, body) => api(`/rpc/${fn}`, { method: "POST", body: JSON.stringify(body) });
+
+/* Demo mode: open index.html?demo (add &home=2026-12-20 to see confirmed dates) */
+const demoDB = {
+  rows: [
+    { night: 1, name: "Sarah K", meal: "Chicken enchiladas + salad", phone: "214-555-0101", notes: "" },
+    { night: 3, name: "Marcus", meal: "Lasagna (frozen)", phone: "214-555-0102", notes: "Will bring garlic bread too" },
+    { night: 6, name: "Jenna & Tom", meal: "Chili + cornbread", phone: "214-555-0103", notes: "" },
+  ],
+  home: params.get("home") || null,
+};
+
+const DB = {
+  async load() {
+    if (DEMO) return { rows: demoDB.rows.map(({ night, name, meal }) => ({ night, name, meal })), home: demoDB.home };
+    const [rows, settings] = await Promise.all([
+      api("/signups?select=night,name,meal&order=night"),
+      api("/settings?select=homecoming&id=eq.1"),
+    ]);
+    return { rows, home: settings?.[0]?.homecoming || null };
+  },
+  async claim(row) {
+    if (DEMO) { if (demoDB.rows.some(r => r.night === row.night)) throw Object.assign(new Error("taken"), { status: 409 }); demoDB.rows.push(row); return; }
+    await api("/signups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
+  },
+  async orgList(p) { if (DEMO) return [...demoDB.rows].sort((a,b) => a.night - b.night); return rpc("organizer_list", { p_passcode: p }); },
+  async setHome(p, d) { if (DEMO) { demoDB.home = d; return; } return rpc("set_homecoming", { p_passcode: p, p_date: d }); },
+  async remove(p, n) { if (DEMO) { demoDB.rows = demoDB.rows.filter(r => r.night !== n); return; } return rpc("organizer_remove", { p_passcode: p, p_night: n }); },
+  async move(p, a, b) {
+    if (DEMO) { if (demoDB.rows.some(r => r.night === b)) throw new Error("taken"); demoDB.rows.find(r => r.night === a).night = b; return; }
+    return rpc("organizer_move", { p_passcode: p, p_from: a, p_to: b });
+  },
+};
+
+/* ---------- Calendar links ---------- */
+function calTimes(day) {
+  const ymd = day.replace(/-/g, ""), t = (hm) => hm.replace(":", "") + "00";
+  return { start: `${ymd}T${t(CONFIG.dropoffStart)}`, end: `${ymd}T${t(CONFIG.dropoffEnd)}` };
+}
+function calTitle() { return `Bring dinner for ${CONFIG.babyName}'s family`; }
+function googleLink(day, meal) {
+  const { start, end } = calTimes(day);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: calTitle(), dates: `${start}/${end}`, ctz: CONFIG.timezone,
+    details: `Bringing: ${meal}\n${CONFIG.note}` });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+function appleLink(day, meal) {
+  const { start, end } = calTimes(day);
+  const e = (s) => s.replace(/\\/g, "\\\\").replace(/[,;]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PoppyMealTrain//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    `UID:poppy-${day}@mealtrain`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z`,
+    `DTSTART;TZID=${CONFIG.timezone}:${start}`, `DTEND;TZID=${CONFIG.timezone}:${end}`,
+    `SUMMARY:${e(calTitle())}`, `DESCRIPTION:${e("Bringing: " + meal + "\n" + CONFIG.note)}`,
+    "BEGIN:VALARM","TRIGGER:-PT3H","ACTION:DISPLAY","DESCRIPTION:Meal drop-off today","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  return URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+}
+function calButtons(day, meal) {
+  return `<div class="cal-row">
+    <a class="btn" href="${appleLink(day, meal)}" download="meal-for-poppy.ics">Apple Calendar</a>
+    <a class="btn" href="${esc(googleLink(day, meal))}" target="_blank" rel="noopener">Google Calendar</a></div>`;
+}
+
+/* ---------- Public view ---------- */
+function renderHeader() {
+  document.title = `Meal Train for ${CONFIG.babyName}`;
+  $("babyName").textContent = CONFIG.babyName;
+  $("nickname").textContent = CONFIG.nickname;
+  $("eyebrow").textContent = `A meal train for ${CONFIG.parents}`;
+  $("detailsList").innerHTML = CONFIG.details.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  $("note").textContent = CONFIG.note;
+  $("footer").textContent = `Need to swap your night or have a question? Text ${CONFIG.organizer}.`;
+  if (CONFIG.photo) { $("photo").src = CONFIG.photo; $("photo").hidden = false; $("sprig").hidden = true; }
+}
+
+function myNights() {
+  let mine = []; try { mine = JSON.parse(lsGet("poppy-mine") || "[]"); } catch {}
+  const me = (lsGet("poppy-name") || "").toLowerCase();
+  return mine.filter(n => signups[n] && signups[n].name.toLowerCase() === me);
+}
+
+function renderBanners() {
+  const first = CONFIG.babyName.replace(/^Baby\s+/i, "");
+  $("subtitle").textContent = confirmed()
+    ? `${first} is here and home! Pick a night to drop off dinner.`
+    : `${first} is due ${MON_LONG[parseDay(CONFIG.dueDate).getMonth()]} ${parseDay(CONFIG.dueDate).getDate()}. Pick a night to drop off dinner once they're home and settling in.`;
+
+  $("statusBanner").innerHTML = confirmed()
+    ? `<div class="banner home">${POPPY(28, "ic")}<div><b>${esc(first)} is home! 🎉</b>Night 1 was ${esc(longDate(homecoming))}. The dates below are final.</div></div>`
+    : `<div class="banner est">${CAL_IC}<div><b>How this works</b>Sign up for a night: Night 1 is ${esc(first)}'s first night home. Dates are estimates for now. When ${esc(first)} arrives, every date updates automatically and ${esc(CONFIG.organizer)} will text you yours.</div></div>`;
+
+  const mine = myNights();
+  $("myBanner").innerHTML = mine.map(n => {
+    const s = signups[n], day = dateOf(n);
+    return `<div class="banner mine">${POPPY(28, "ic")}<div style="flex:1;min-width:0"><b>You're on Night ${n}: ${esc(longDate(day))}${confirmed() ? "" : " (estimated)"}</b>
+      <span class="muted">Bringing ${esc(s.meal)}</span>
+      ${confirmed() ? calButtons(day, s.meal) : `<div class="muted" style="margin-top:4px">We'll text you the final date once ${esc(first)} is home.</div>`}</div></div>`;
+  }).join("");
+}
+
+function renderMonth(year, month, today, mine, rangeStart, rangeEnd) {
+  const first = new Date(year, month, 1), daysIn = new Date(year, month + 1, 0).getDate();
+  // Only show the weeks that touch the meal-train window, so there are no empty rows.
+  const weekStart = (s) => addDays(s, -parseDay(s).getDay());
+  const fromWeek = weekStart(rangeStart), toWeek = addDays(weekStart(rangeEnd), 6);
+  let cells = DOW.map(d => `<div class="dow" title="${d}">${d[0]}</div>`).join("");
+  let lead = true;
+  for (let i = 0; i < first.getDay(); i++) if (isoDay(first) >= fromWeek && isoDay(first) <= toWeek) cells += `<div class="cell blank"></div>`;
+  for (let d = 1; d <= daysIn; d++) {
+    const day = isoDay(new Date(year, month, d));
+    if (day < fromWeek || day > toWeek) continue;
+    if (lead) { lead = false; if (day !== isoDay(first)) for (let i = 0; i < parseDay(day).getDay(); i++) cells += `<div class="cell blank"></div>`; }
+    const n = nightOf(day), s = n && signups[n];
+    const past = confirmed() && day < today;
+    const cls = (day === today ? " today" : "") + (past ? " past" : "") + (day === CONFIG.dueDate ? " is-due" : "") + (s && mine.includes(n) ? " mine" : "");
+    const due = day === CONFIG.dueDate ? DUE_ICON : "";
+    const nt = n ? `<span class="nt">N${n}</span>` : "";
+    if (s) cells += `<button class="cell taken${cls}" data-taken="${n}" aria-label="Night ${n}, ${esc(longDate(day))}: ${esc(s.name)} is bringing ${esc(s.meal)}">${due}<span class="n">${d}</span>${nt}<span class="tag">${esc(firstName(s.name))}</span></button>`;
+    else if (n && !past) cells += `<button class="cell open${cls}" data-open="${n}" aria-label="Night ${n}, ${esc(longDate(day))}: open, tap to sign up">${due}<span class="n">${d}</span>${nt}<span class="tag">+</span></button>`;
+    else cells += `<div class="cell off${cls}">${due}<span class="n">${d}</span></div>`;
+  }
+  return `<section class="card month"><h2 class="month-title">${MON_LONG[month]} ${year}</h2>
+    <div class="grid${confirmed() ? "" : " estimate"}">${cells}</div>
+    <div class="legend"><span><i class="sw" style="background:#fff;border:1px ${confirmed() ? "solid" : "dashed"} var(--sage)"></i>Open</span><span><i class="sw" style="background:var(--sage)"></i>Claimed</span><span>${DUE_ICON.replace('class="due"', 'width="14" height="14"')}Due date</span></div></section>`;
+}
+
+function render() {
+  renderBanners();
+  const today = isoDay(new Date()), mine = myNights();
+  // Show the months that hold the due date and every night.
+  const first = [CONFIG.dueDate, dateOf(1)].sort()[0], last = [CONFIG.dueDate, dateOf(CONFIG.nights)].sort()[1];
+  let html = "";
+  for (let d = parseDay(first.slice(0, 8) + "01"); d <= parseDay(last); d.setMonth(d.getMonth() + 1)) html += renderMonth(d.getFullYear(), d.getMonth(), today, mine, first, last);
+  $("calendar").innerHTML = html;
+
+  const claimed = Object.keys(signups).filter(n => n <= CONFIG.nights).length;
+  $("progressText").textContent = `${claimed} of ${CONFIG.nights} nights covered`;
+  $("progressBar").style.width = `${Math.round(claimed / CONFIG.nights * 100)}%`;
+
+  const rows = Object.values(signups).sort((a, b) => a.night - b.night);
+  $("whoList").innerHTML = rows.length
+    ? `<ul class="list">${rows.map(r => `<li><span class="d">Night ${r.night}<small>${esc(shortDate(dateOf(r.night)))}${confirmed() ? "" : " (est.)"}</small></span><span class="w"><b>${esc(r.name)}</b> · ${esc(r.meal)}</span></li>`).join("")}</ul>`
+    : `<p class="empty">No meals claimed yet. Be the first!</p>`;
+
+  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openForm(+b.dataset.open));
+  document.querySelectorAll("[data-taken]").forEach(b => b.onclick = () => showTaken(+b.dataset.taken));
+}
+
+async function refresh() {
+  try {
+    const { rows, home } = await DB.load();
+    signups = Object.fromEntries(rows.map(r => [r.night, r]));
+    homecoming = home;
+    render();
+  } catch (e) {
+    $("calendar").innerHTML = `<p class="status error">Couldn't load the calendar. Try refreshing the page.</p>`;
+    console.error(e);
+  }
+}
+
+/* ---------- Dialogs ---------- */
+const dlg = $("dlg");
+const close = () => dlg.close();
+dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+
+function dateLine(n) {
+  return confirmed()
+    ? `<p class="when">Night ${n} · ${esc(longDate(dateOf(n)))}</p>`
+    : `<p class="when">Night ${n} · around ${esc(longDate(dateOf(n)))}</p><p class="hint">Estimated. The exact date is set when ${esc(CONFIG.babyName.replace(/^Baby\s+/i, ""))} comes home.</p>`;
+}
+
+function showTaken(n) {
+  const s = signups[n]; if (!s) return;
+  const mine = myNights().includes(n);
+  $("sheet").innerHTML = `<div class="center">${POPPY()}<h3>${esc(s.name)}</h3>${dateLine(n)}
+    <p style="margin:8px 0 0">Bringing <b>${esc(s.meal)}</b></p>
+    ${mine && confirmed() ? `<div style="margin-top:14px">${calButtons(dateOf(n), s.meal)}</div>` : ""}
+    <div class="actions"><button class="btn primary" id="x">Close</button></div></div>`;
+  $("x").onclick = close; dlg.showModal();
+}
+
+function openForm(n) {
+  $("sheet").innerHTML = `${POPPY()}<h3 class="center">Bring a meal</h3><div class="center">${dateLine(n)}</div>
+    <form id="form" novalidate>
+      <label for="f-name">Your name</label>
+      <input id="f-name" autocomplete="name" value="${esc(lsGet("poppy-name") || "")}">
+      <label for="f-meal">What are you bringing?</label>
+      <input id="f-meal" placeholder="e.g. chicken enchiladas + salad">
+      <label for="f-phone">Phone <small>(only ${esc(CONFIG.organizer)} sees this)</small></label>
+      <input id="f-phone" type="tel" autocomplete="tel" value="${esc(lsGet("poppy-phone") || "")}">
+      <label for="f-notes">Anything else? <small>(optional, private)</small></label>
+      <textarea id="f-notes" placeholder="e.g. I'll bring it frozen, or I can only do weekends"></textarea>
+      <p class="form-error" id="formError"></p>
+      <div class="actions"><button type="button" class="btn" id="x">Cancel</button><button type="submit" class="btn primary" id="submit">Claim Night ${n}</button></div>
+    </form>`;
+  $("x").onclick = close;
+  $("form").onsubmit = (e) => { e.preventDefault(); submit(n); };
+  dlg.showModal();
+}
+
+async function submit(n) {
+  const name = $("f-name").value.trim(), meal = $("f-meal").value.trim(), phone = $("f-phone").value.trim(), notes = $("f-notes").value.trim();
+  if (!name || !meal) return void ($("formError").textContent = "Please add your name and what you're bringing.");
+  if (phone.replace(/\D/g, "").length < 10) return void ($("formError").textContent = `Please add your phone number so ${CONFIG.organizer} can text you the address.`);
+  const btn = $("submit"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    await DB.claim({ night: n, name: name.slice(0, 80), meal: meal.slice(0, 200), phone: phone.slice(0, 40), notes: notes.slice(0, 500) });
+    let mine = []; try { mine = JSON.parse(lsGet("poppy-mine") || "[]"); } catch {}
+    lsSet("poppy-mine", JSON.stringify([...new Set([...mine, n])])); lsSet("poppy-name", name); lsSet("poppy-phone", phone);
+    signups[n] = { night: n, name, meal }; render();
+    const first = CONFIG.babyName.replace(/^Baby\s+/i, "");
+    $("sheet").innerHTML = `<div class="center">${POPPY()}<h3>Thank you, ${esc(firstName(name))}!</h3>${dateLine(n)}
+      <p style="margin:10px 0 0">${confirmed() ? `${esc(CONFIG.organizer)} will text you the address.` : `${esc(CONFIG.organizer)} will text you your exact date and the address once ${esc(first)} is home.`}</p>
+      ${confirmed() ? `<div style="margin-top:14px">${calButtons(dateOf(n), meal)}</div>` : ""}
+      <div class="actions"><button class="btn primary" id="x">Done</button></div></div>`;
+    $("x").onclick = close;
+    refresh();
+  } catch (e) {
+    $("formError").textContent = e.status === 409 || e.message === "taken"
+      ? "Oh no, someone just grabbed this night! Please pick another." : "Something went wrong. Please try again.";
+    if (e.status === 409) refresh();
+    btn.disabled = false; btn.textContent = `Claim Night ${n}`;
+  }
+}
+
+/* ---------- Organizer view ---------- */
+let pass = "";
+async function orgOpen() {
+  pass = $("o-pass").value || lsGet("poppy-org") || "";
+  $("o-loginErr").textContent = "";
+  try {
+    const rows = await DB.orgList(pass);
+    lsSet("poppy-org", pass);
+    $("orgLogin").hidden = true; $("orgPanel").hidden = false;
+    const { home } = await DB.load(); homecoming = home;
+    $("o-home").value = homecoming || "";
+    $("o-addr").value = lsGet("poppy-addr") || "";
+    renderOrgList(rows);
+  } catch (e) {
+    $("o-loginErr").textContent = /passcode/i.test(e.message) ? "That passcode didn't work." : "Couldn't connect. Check your Supabase settings.";
+  }
+}
+
+function smsLink(r) {
+  const first = CONFIG.babyName.replace(/^Baby\s+/i, ""), addr = $("o-addr").value.trim();
+  const fmt = (hm) => { let [h, m] = hm.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, "0")}` : `${h}`; };
+  const window_ = `${fmt(CONFIG.dropoffStart)}–${fmt(CONFIG.dropoffEnd)} PM`;
+  const body = confirmed()
+    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your meal night is ${longDate(dateOf(r.night))}, drop-off ${window_}.${addr ? ` Address: ${addr}.` : ""} You can add it to your calendar here: ${location.origin}${location.pathname} Thank you so much! – ${CONFIG.organizer}`
+    : `Hi ${firstName(r.name)}! Thanks for signing up for ${first}'s meal train 🌿 You're on Night ${r.night} (around ${longDate(dateOf(r.night))}). I'll text you the exact date once ${first} is home! – ${CONFIG.organizer}`;
+  return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
+}
+
+function renderOrgList(rows) {
+  if (!rows.length) { $("orgList").innerHTML = `<p class="empty">No sign-ups yet.</p>`; return; }
+  $("orgList").innerHTML = rows.map(r => `<div class="org-row">
+      <div class="top"><span>${esc(r.name)}</span><span>Night ${r.night} · ${esc(shortDate(dateOf(r.night)))}${confirmed() ? "" : " (est.)"}</span></div>
+      <div class="meta">${esc(r.meal)}</div>
+      <div class="meta">📞 ${esc(r.phone || "—")}${r.notes ? ` · “${esc(r.notes)}”` : ""}</div>
+      <div class="actions">
+        ${r.phone ? `<a class="btn small primary" href="${esc(smsLink(r))}">Text</a>` : ""}
+        <button class="btn small" data-move="${r.night}">Move</button>
+        <button class="btn small" data-del="${r.night}">Remove</button>
+      </div></div>`).join("");
+  document.querySelectorAll("[data-move]").forEach(b => b.onclick = async () => {
+    const from = +b.dataset.move, to = parseInt(prompt(`Move to which night? (1–${CONFIG.nights})`), 10);
+    if (!to || to === from) return;
+    try { await DB.move(pass, from, to); renderOrgList(await DB.orgList(pass)); }
+    catch { alert(`Night ${to} is already taken. Move or remove that person first.`); }
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm(`Remove Night ${b.dataset.del}?`)) return;
+    await DB.remove(pass, +b.dataset.del); renderOrgList(await DB.orgList(pass));
+  });
+}
+
+async function saveHome(d) {
+  $("o-homeMsg").textContent = "Saving…";
+  try {
+    await DB.setHome(pass, d); homecoming = d;
+    $("o-home").value = d || "";
+    $("o-homeMsg").textContent = d ? `Saved! Night 1 is now ${longDate(d)}. Everyone's dates have moved.` : "Back to estimated dates.";
+    renderOrgList(await DB.orgList(pass));
+  } catch { $("o-homeMsg").textContent = "Couldn't save. Try again."; }
+}
+
+/* ---------- Start ---------- */
+renderHeader();
+const notSetUp = !DEMO && CONFIG.SUPABASE_URL.includes("YOUR-PROJECT");
+if (params.has("organizer")) {
+  $("publicView").hidden = true; $("orgView").hidden = false;
+  $("subtitle").textContent = "Organizer tools";
+  $("o-go").onclick = orgOpen;
+  $("o-pass").onkeydown = (e) => { if (e.key === "Enter") orgOpen(); };
+  $("o-save").onclick = () => $("o-home").value && saveHome($("o-home").value);
+  $("o-clear").onclick = () => confirm("Go back to estimated dates?") && saveHome(null);
+  $("o-addr").oninput = () => { lsSet("poppy-addr", $("o-addr").value); };
+  $("o-addr").onchange = async () => renderOrgList(await DB.orgList(pass));
+  if (lsGet("poppy-org") || DEMO) orgOpen();
+} else if (notSetUp) {
+  render();
+  $("progressText").textContent = "Almost ready: add your Supabase URL and key at the top of index.html.";
+  document.querySelectorAll("[data-open]").forEach(b => b.onclick = null);
+} else {
+  refresh();
+  setInterval(() => { if (!dlg.open) refresh(); }, 30000);
+}
+</script>
+</body>
+</html>
