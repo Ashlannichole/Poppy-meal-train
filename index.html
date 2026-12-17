@@ -363,8 +363,12 @@ function appleLink(day, meal) {
   return URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
 }
 function calButtons(day, meal) {
+  const n = nightOf(day);
+  const live = /^https?:$/.test(location.protocol) && !DEMO;
+  const apple = live ? `<a class="btn" href="/api/ics?night=${n}">Apple Calendar</a>`
+                     : `<a class="btn" href="${appleLink(day, meal)}" download="meal-for-poppy.ics">Apple Calendar</a>`;
   return `<div class="cal-row">
-    <a class="btn" href="${appleLink(day, meal)}" download="meal-for-poppy.ics">Apple Calendar</a>
+    ${apple}
     <a class="btn" href="${esc(googleLink(day, meal))}" target="_blank" rel="noopener">Google Calendar</a></div>`;
 }
 
@@ -476,9 +480,9 @@ function dateLine(n) {
     : `<p class="when">Night ${n} · around ${esc(longDate(dateOf(n)))}</p><p class="hint">Estimated. The exact date is set when ${esc(CONFIG.babyName.replace(/^Baby\s+/i, ""))} comes home.</p>`;
 }
 
-function showTaken(n) {
+function showTaken(n, fromLink = false) {
   const s = signups[n]; if (!s) return;
-  const mine = myNights().includes(n);
+  const mine = fromLink || myNights().includes(n);
   $("sheet").innerHTML = `<div class="center">${POPPY()}<h3>${esc(s.name)}</h3>${dateLine(n)}
     <p style="margin:8px 0 0">Bringing <b>${esc(s.meal)}</b></p>
     ${mine && confirmed() ? `<div style="margin-top:14px">${calButtons(dateOf(n), s.meal)}</div>` : ""}
@@ -553,7 +557,7 @@ function smsLink(r) {
   const fmt = (hm) => { let [h, m] = hm.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, "0")}` : `${h}`; };
   const window_ = `${fmt(CONFIG.dropoffStart)}–${fmt(CONFIG.dropoffEnd)} PM`;
   const body = confirmed()
-    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your meal night is ${longDate(dateOf(r.night))}, drop-off ${window_}.${addr ? ` Address: ${addr}.` : ""} You can add it to your calendar here: ${location.origin}${location.pathname} Thank you so much! – ${CONFIG.organizer}`
+    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your meal night is ${longDate(dateOf(r.night))}, drop-off ${window_}.${addr ? ` Address: ${addr}.` : ""} Add it to your calendar here: ${location.origin}${location.pathname}?night=${r.night} Thank you so much! – ${CONFIG.organizer}`
     : `Hi ${firstName(r.name)}! Thanks for signing up for ${first}'s meal train 🌿 You're on Night ${r.night} (around ${longDate(dateOf(r.night))}). I'll text you the exact date once ${first} is home! – ${CONFIG.organizer}`;
   return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
 }
@@ -609,7 +613,8 @@ if (params.has("organizer")) {
   $("progressText").textContent = "Almost ready: add your Supabase URL and key at the top of index.html.";
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = null);
 } else {
-  refresh();
+  const linked = parseInt(params.get("night"), 10);
+  refresh().then(() => { if (linked && signups[linked]) showTaken(linked, true); });
   setInterval(() => { if (!dlg.open) refresh(); }, 30000);
 }
 </script>
