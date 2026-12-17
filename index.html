@@ -228,8 +228,8 @@
    ===================================================================== */
 const CONFIG = {
   // From Supabase → Project Settings → API. Use the anon/publishable key (never the secret one).
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR-ANON-KEY",
+  SUPABASE_URL: "https://lazhhcwozcbmslyofcsp.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_0ghYa9cSjd3cumUUhpLZYQ_yojFi_xl",
 
   babyName: "Baby Poppy",
   nickname: "(Poppy is just a nickname until baby arrives!)",
@@ -593,7 +593,7 @@ async function saveHome(d) {
 
 /* ---------- Start ---------- */
 renderHeader();
-const notSetUp = !DEMO && CONFIG.SUPABASE_URL.includes("YOUR-PROJECT");
+const notSetUp = !DEMO && CONFIG.SUPABASE_ANON_KEY.includes("YOUR-ANON-KEY");
 if (params.has("organizer")) {
   $("publicView").hidden = true; $("orgView").hidden = false;
   $("subtitle").textContent = "Organizer tools";
