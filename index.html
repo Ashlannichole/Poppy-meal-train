@@ -74,6 +74,8 @@
   .cell .tag { font-size: 10.5px; line-height: 1.15; margin-top: auto; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cell.blank { visibility: hidden; }
   .cell.off { color: #c9bfae; }
+  .cell.holiday { background: repeating-linear-gradient(135deg, #f3ece0 0 6px, #efe6d7 6px 12px); }
+  .cell.holiday .tag { font-size: 13px; }
   .cell.open { background: #fff; border-color: var(--line); cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
   .cell.open:hover { border-color: var(--sage); background: #fbfdf8; }
   .cell.open:active { transform: scale(.96); }
@@ -239,6 +241,7 @@ const CONFIG = {
   dueDate: "2026-12-22",
   estimatedHome: "2026-12-24",                // best guess for Night 1 until you set the real date
   nights: 14,                                 // how many nights of meals
+  blockedDates: ["2026-12-24", "2026-12-25"], // no meals these days; nights skip over them
 
   details: [
     ["Feeding", "2 adults"],
@@ -287,8 +290,18 @@ let homecoming = null;       // "YYYY-MM-DD" once set by the organizer
 
 const confirmed = () => !!homecoming;
 const night1 = () => homecoming || CONFIG.estimatedHome;
-const dateOf = (night) => addDays(night1(), night - 1);
-const nightOf = (day) => { const n = daysBetween(night1(), day) + 1; return n >= 1 && n <= CONFIG.nights ? n : null; };
+// Nights skip blocked dates (Christmas Eve/Day), so Night n is the nth open day from homecoming.
+const isBlocked = (day) => CONFIG.blockedDates.includes(day);
+function dateOf(night) {
+  let d = night1(), count = 0;
+  for (let i = 0; i < 400; i++, d = addDays(d, 1)) if (!isBlocked(d) && ++count === night) return d;
+  return d;
+}
+function nightOf(day) {
+  if (isBlocked(day) || day < night1()) return null;
+  let n = 0; for (let d = night1(); d <= day; d = addDays(d, 1)) if (!isBlocked(d)) n++;
+  return n <= CONFIG.nights ? n : null;
+}
 
 /* ---------- Supabase REST (no library needed) ---------- */
 const BASE = () => CONFIG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
@@ -428,11 +441,12 @@ function renderMonth(year, month, today, mine, rangeStart, rangeEnd) {
     const nt = n ? `<span class="nt">N${n}</span>` : "";
     if (s) cells += `<button class="cell taken${cls}" data-taken="${n}" aria-label="Night ${n}, ${esc(longDate(day))}: ${esc(s.name)} is bringing ${esc(s.meal)}">${due}<span class="n">${d}</span>${nt}<span class="tag">${esc(firstName(s.name))}</span></button>`;
     else if (n && !past) cells += `<button class="cell open${cls}" data-open="${n}" aria-label="Night ${n}, ${esc(longDate(day))}: open, tap to sign up">${due}<span class="n">${d}</span>${nt}<span class="tag">+</span></button>`;
+    else if (isBlocked(day)) cells += `<div class="cell off holiday${cls}" title="No meals: holiday">${due}<span class="n">${d}</span><span class="tag">🎄</span></div>`;
     else cells += `<div class="cell off${cls}">${due}<span class="n">${d}</span></div>`;
   }
   return `<section class="card month"><h2 class="month-title">${MON_LONG[month]} ${year}</h2>
     <div class="grid${confirmed() ? "" : " estimate"}">${cells}</div>
-    <div class="legend"><span><i class="sw" style="background:#fff;border:1px ${confirmed() ? "solid" : "dashed"} var(--sage)"></i>Open</span><span><i class="sw" style="background:var(--sage)"></i>Claimed</span><span>${DUE_ICON.replace('class="due"', 'width="14" height="14"')}Due date</span></div></section>`;
+    <div class="legend"><span><i class="sw" style="background:#fff;border:1px ${confirmed() ? "solid" : "dashed"} var(--sage)"></i>Open</span><span><i class="sw" style="background:var(--sage)"></i>Claimed</span><span>${DUE_ICON.replace('class="due"', 'width="14" height="14"')}Due date</span>${CONFIG.blockedDates.some(b => b.slice(0, 7) === `${year}-${String(month + 1).padStart(2, "0")}`) ? `<span>🎄 Off for the holiday</span>` : ""}</div></section>`;
 }
 
 function render() {

@@ -5,6 +5,7 @@ const SUPABASE_KEY = "sb_publishable_0ghYa9cSjd3cumUUhpLZYQ_yojFi_xl"; // public
 const TZ = "America/Chicago";
 const DROP_START = "17:00", DROP_END = "18:30";
 const TITLE = "Bring dinner for Baby Poppy's family";
+const BLOCKED = ["2026-12-24", "2026-12-25"]; // keep in sync with blockedDates in index.html
 const NOTE = "Disposable containers mean no dishes to return. Send a quick text when you drop off.";
 
 async function get(path) {
@@ -42,7 +43,8 @@ module.exports = async (req, res) => {
     const home = settings[0] && settings[0].homecoming;
     if (!home) return res.status(200).setHeader("Content-Type", "text/plain; charset=utf-8")
       .send("Poppy isn't home yet, so the exact date isn't set. Ashlan will text you once it is!");
-    const day = addDays(home, night - 1);
+    let day = home, count = 0;
+    for (let i = 0; i < 400; i++, day = addDays(day, 1)) if (!BLOCKED.includes(day) && ++count === night) break;
     const meal = rows[0] ? rows[0].meal : "";
     const ics = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PoppyMealTrain//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
