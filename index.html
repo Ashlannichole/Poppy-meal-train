@@ -135,6 +135,7 @@
   .banner.mine .cal-row .btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); color: #fff; }
   .form-error { color: #9a4a33; font-size: 14px; margin: 10px 0 0; min-height: 1em; }
   .center { text-align: center; }
+  .big { font-size: 42px; line-height: 1; margin-bottom: 6px; }
   footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; }
 
   /* Organizer */
@@ -146,6 +147,52 @@
   .inline { display: flex; gap: 8px; align-items: center; }
   .inline input { flex: 1; }
   .ok { color: var(--sage-dark); font-weight: 700; font-size: 14px; min-height: 1em; margin: 8px 0 0; }
+
+  .hint-p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font: inherit; font-size: 13px; border-radius: 99px; padding: 7px 11px; border: 1px dashed var(--sage);
+          background: #fff; color: var(--ink); cursor: pointer; line-height: 1.2; }
+  .chip b { color: var(--sage-dark); }
+  .chip.taken { background: var(--sage-light); border: 1px solid var(--sage); cursor: default; }
+  .chip.mine { background: var(--sage-dark); border-color: var(--sage-dark); color: #fff; }
+  .chip.mine b { color: #fff; }
+  .note-card { display: flex; gap: 14px; align-items: flex-start; background: var(--sage-light); border-color: var(--sage); }
+  .note-card h2 { margin-bottom: 4px; }
+  .note-card .note-ic { font-size: 34px; line-height: 1; }
+  .note-card .btn { flex: none; }
+  .kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+  .kinds label { margin: 0; font-weight: 600; font-size: 14px; border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px;
+                 background: #fff; cursor: pointer; }
+  .kinds input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .kinds input:checked + span { color: var(--sage-dark); }
+  .kinds label:has(input:checked) { border-color: var(--sage-dark); background: var(--sage-light); }
+  .counter { text-align: right; font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .banner.born { background: var(--sage-dark); color: #fff; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 20px 16px; }
+  .banner.born .big-name { font-family: "Fraunces", serif; font-size: 28px; font-style: italic; line-height: 1.1; }
+  .banner.born .muted { color: #dfe7d8; }
+  /* Abby & Connor's page */
+  .stats { display: flex; gap: 10px; margin-bottom: 14px; }
+  .stat { flex: 1; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 6px; }
+  .stat b { display: block; font-family: "Fraunces", serif; font-size: 26px; color: var(--sage-dark); line-height: 1.1; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .fam-night { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
+  .fam-night:last-child { border-bottom: none; }
+  .fam-night .d { flex: 0 0 82px; font-weight: 700; color: var(--sage-dark); font-size: 13.5px; line-height: 1.3; }
+  .fam-night .d small { display: block; color: var(--muted); font-weight: 600; }
+  .fam-night .w { flex: 1; min-width: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+  .fam-night .cof { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  .notes-grid { display: grid; gap: 10px; }
+  .note-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; break-inside: avoid; }
+  .note-item .kind { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+                     color: var(--sage-dark); background: var(--sage-light); border-radius: 99px; padding: 2px 9px; margin-bottom: 6px; }
+  .note-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+  .note-item .from { margin-top: 8px; font-family: "Fraunces", serif; font-style: italic; color: var(--muted); }
+  @media print {
+    body { background: #fff; }
+    .no-print, dialog { display: none !important; }
+    .card, .note-item, .stat { box-shadow: none; break-inside: avoid; }
+    .wrap { padding-top: 0; }
+  }
 
   @media (max-width: 380px) {
     .cell .n { font-size: 13px; } .cell .tag { font-size: 9.5px; } .cell .nt { font-size: 8.5px; }
@@ -186,11 +233,39 @@
     <main id="calendar"><p class="status">Loading the calendar…</p></main>
     <div id="addNight"></div>
 
+    <section class="card" id="coffeeCard" hidden>
+      <h2 class="dot">☕ Coffee drops</h2>
+      <p class="hint-p">Can't do a whole dinner? New parents run on coffee. Abby loves Dutch Bros and 7 Brew. Pick a day:</p>
+      <div class="chips" id="coffeeChips"></div>
+    </section>
+
+    <section class="card note-card" id="noteCard" hidden>
+      <div class="note-ic">💌</div>
+      <div><h2>Write Abby &amp; Connor a note</h2>
+      <p class="hint-p">Words of encouragement, your best advice, or just some love. They'll get to keep every note.</p>
+      <button class="btn primary" id="noteBtn">Write a note</button></div>
+    </section>
+
     <section class="card">
       <h2 class="dot">Who's bringing what</h2>
       <div id="whoList"><p class="empty">No meals claimed yet. Be the first!</p></div>
     </section>
     <footer id="footer"></footer>
+  </div>
+
+  <!-- ============ Abby & Connor's page (open with ?family=CODE) ============ -->
+  <div id="familyView" hidden>
+    <div id="famStats" class="stats"></div>
+    <section class="card">
+      <h2 class="dot">Dinners on the way</h2>
+      <div id="famMeals"><p class="empty">Loading…</p></div>
+    </section>
+    <section class="card">
+      <h2 class="dot">Notes from your village</h2>
+      <div id="famNotes"><p class="empty">Loading…</p></div>
+    </section>
+    <div class="actions no-print" style="justify-content:center"><button class="btn primary" id="famPrint" style="flex:none">Save as PDF / Print</button></div>
+    <footer class="no-print">Made with love by your village. 🌿</footer>
   </div>
 
   <!-- ============ Organizer view (open the page with ?organizer) ============ -->
@@ -213,6 +288,25 @@
       </section>
 
       <section class="card">
+        <h2 class="dot">Baby announcement</h2>
+        <p class="hint-p">Only fill in what Abby &amp; Connor are happy to share. It shows at the top of the meal train.</p>
+        <label for="a-name">Baby's name</label><input id="a-name" placeholder="e.g. Poppy Rose">
+        <label for="a-born">Birthday</label><input id="a-born" type="date">
+        <label for="a-weight">Weight <small>(optional)</small></label><input id="a-weight" placeholder="e.g. 7 lb 4 oz">
+        <label for="a-note">Little note <small>(optional)</small></label><input id="a-note" placeholder="e.g. Everyone is happy and healthy!">
+        <div class="actions"><button class="btn primary small" id="a-save">Save announcement</button><button class="btn small" id="a-clear">Hide it</button></div>
+        <p class="ok" id="a-msg"></p>
+      </section>
+
+      <section class="card">
+        <h2 class="dot">For Abby &amp; Connor</h2>
+        <p class="hint-p">Their private page shows who's bringing what and every note. Only people with this link can see it.</p>
+        <input id="f-link" readonly>
+        <div class="actions"><a class="btn primary small" id="f-text" href="#">Text Abby &amp; Connor</a><button class="btn small" id="f-copy">Copy link</button><a class="btn small" id="f-open" href="#" target="_blank">Preview</a></div>
+        <p class="ok" id="f-msg"></p>
+      </section>
+
+      <section class="card">
         <h2 class="dot">Address for texts</h2>
         <p style="margin:0;color:var(--muted);font-size:14px">Only saved on this phone. It gets added to the "Text" messages below.</p>
         <textarea id="o-addr" placeholder="123 Main St, Dallas — cooler is on the porch"></textarea>
@@ -221,6 +315,14 @@
       <section class="card">
         <h2 class="dot">Volunteers</h2>
         <div id="orgList"><p class="empty">Loading…</p></div>
+      </section>
+      <section class="card">
+        <h2 class="dot">☕ Coffee drops</h2>
+        <div id="orgCoffee"><p class="empty">Loading…</p></div>
+      </section>
+      <section class="card">
+        <h2 class="dot">💌 Notes</h2>
+        <div id="orgNotes"><p class="empty">Loading…</p></div>
       </section>
       <footer><a href="./" style="color:var(--sage-dark)">← Back to the public page</a></footer>
     </div>
@@ -292,6 +394,11 @@ const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
 let signups = {};            // night -> {night, name, meal}
 let homecoming = null;       // "YYYY-MM-DD" once set by the organizer
+let coffee = {};             // night -> {night, name}
+let ann = {};                // settings row: baby_name, birth_date, birth_weight, announce_note
+let ready2 = false;          // true once setup-2.sql has been run (coffee, notes, announcement)
+const SITE = `${location.origin}${location.pathname}`;
+const babyFirst = () => ann.baby_name ? ann.baby_name.trim().split(/\s+/)[0] : CONFIG.babyName.replace(/^Baby\s+/i, "");
 
 const confirmed = () => !!homecoming;
 const night1 = () => homecoming || CONFIG.estimatedHome;
@@ -335,17 +442,46 @@ const demoDB = {
     { night: 6, name: "Jenna & Tom", meal: "Chili + cornbread", phone: "214-555-0103", notes: "" },
   ],
   home: params.get("home") || null,
+  coffee: [{ night: 2, name: "Kelsey", drink: "Dutch Bros Golden Eagle", phone: "214-555-0104" }],
+  notes: [
+    { id: 1, name: "Sarah K", kind: "encouragement", message: "You two are going to be the most amazing parents. Sleep when you can, and let us take care of dinner!", created_at: "2026-12-18T02:00:00Z" },
+    { id: 2, name: "Marcus", kind: "advice", message: "Say yes to every offer of help. And keep snacks + water wherever you feed the baby.", created_at: "2026-12-18T03:00:00Z" },
+  ],
+  settings: params.has("born") ? { baby_name: "Poppy Rose", birth_date: params.get("born"), birth_weight: "7 lb 4 oz", announce_note: "Everyone is happy and healthy!" } : {},
 };
 
 const DB = {
   async load() {
-    if (DEMO) return { rows: demoDB.rows.map(({ night, name, meal }) => ({ night, name, meal })), home: demoDB.home };
+    if (DEMO) return { rows: demoDB.rows.map(({ night, name, meal }) => ({ night, name, meal })), home: demoDB.home,
+                       coffee: demoDB.coffee.map(({ night, name }) => ({ night, name })), settings: demoDB.settings, ready2: true };
     const [rows, settings] = await Promise.all([
       api("/signups?select=night,name,meal&order=night"),
-      api("/settings?select=homecoming&id=eq.1"),
+      api("/settings?select=*&id=eq.1"),
     ]);
-    return { rows, home: settings?.[0]?.homecoming || null };
+    const st = settings?.[0] || {};
+    const has2 = "baby_name" in st;               // setup-2.sql has been run
+    let cof = [];
+    if (has2) { try { cof = await api("/coffee?select=night,name&order=night"); } catch {} }
+    return { rows, home: st.homecoming || null, coffee: cof, settings: st, ready2: has2 };
   },
+  async claimCoffee(row) {
+    if (DEMO) { if (demoDB.coffee.some(r => r.night === row.night)) throw Object.assign(new Error("taken"), { status: 409 }); demoDB.coffee.push(row); return; }
+    await api("/coffee", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
+  },
+  async addNote(row) {
+    if (DEMO) { demoDB.notes.push({ ...row, id: Date.now(), created_at: new Date().toISOString() }); return; }
+    await api("/notes", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
+  },
+  async family(code) {
+    if (DEMO) return { settings: { ...demoDB.settings, homecoming: demoDB.home }, signups: demoDB.rows, coffee: demoDB.coffee, notes: demoDB.notes };
+    return rpc("family_view", { p_code: code });
+  },
+  async announce(p, a) { if (DEMO) { demoDB.settings = a.p_name ? { baby_name: a.p_name, birth_date: a.p_born, birth_weight: a.p_weight, announce_note: a.p_note } : {}; return; } return rpc("set_announcement", { p_passcode: p, ...a }); },
+  async familyCode(p) { if (DEMO) return "demo"; return rpc("organizer_family_code", { p_passcode: p }); },
+  async orgCoffee(p) { if (DEMO) return [...demoDB.coffee].sort((a, b) => a.night - b.night); return rpc("organizer_coffee", { p_passcode: p }); },
+  async coffeeRemove(p, n) { if (DEMO) { demoDB.coffee = demoDB.coffee.filter(r => r.night !== n); return; } return rpc("organizer_coffee_remove", { p_passcode: p, p_night: n }); },
+  async orgNotes(p) { if (DEMO) return demoDB.notes; return rpc("organizer_notes", { p_passcode: p }); },
+  async noteRemove(p, id) { if (DEMO) { demoDB.notes = demoDB.notes.filter(n => n.id !== id); return; } return rpc("organizer_note_remove", { p_passcode: p, p_id: id }); },
   async claim(row) {
     if (DEMO) { if (demoDB.rows.some(r => r.night === row.night)) throw Object.assign(new Error("taken"), { status: 409 }); demoDB.rows.push(row); return; }
     await api("/signups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
@@ -364,7 +500,7 @@ function calTimes(day) {
   const ymd = day.replace(/-/g, ""), t = (hm) => hm.replace(":", "") + "00";
   return { start: `${ymd}T${t(CONFIG.dropoffStart)}`, end: `${ymd}T${t(CONFIG.dropoffEnd)}` };
 }
-function calTitle() { return `Bring dinner for ${CONFIG.babyName}'s family`; }
+function calTitle() { return `Bring dinner for ${CONFIG.parents}`; }
 function googleLink(day, meal) {
   const { start, end } = calTimes(day);
   const q = new URLSearchParams({ action: "TEMPLATE", text: calTitle(), dates: `${start}/${end}`, ctz: CONFIG.timezone,
@@ -395,8 +531,10 @@ function calButtons(day, meal) {
 /* ---------- Public view ---------- */
 function renderHeader() {
   document.title = `Meal Train for ${CONFIG.babyName}`;
-  $("babyName").textContent = CONFIG.babyName;
-  $("nickname").textContent = CONFIG.nickname;
+  $("babyName").textContent = ann.baby_name || CONFIG.babyName;
+  $("nickname").textContent = ann.baby_name || ann.birth_date
+    ? [ann.birth_date && `Born ${longDate(ann.birth_date)}`, ann.birth_weight].filter(Boolean).join(" · ")
+    : CONFIG.nickname;
   $("eyebrow").textContent = `A meal train for ${CONFIG.parents}`;
   $("detailsList").innerHTML = CONFIG.details.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   $("note").textContent = CONFIG.note;
@@ -411,14 +549,18 @@ function myNights() {
 }
 
 function renderBanners() {
-  const first = CONFIG.babyName.replace(/^Baby\s+/i, "");
+  const first = babyFirst();
   $("subtitle").textContent = confirmed()
     ? `${first} is here and home! Pick a night to drop off dinner.`
     : `${first} is due ${MON_LONG[parseDay(CONFIG.dueDate).getMonth()]} ${parseDay(CONFIG.dueDate).getDate()}. Pick a night to drop off dinner once they're home and settling in.`;
 
-  $("statusBanner").innerHTML = confirmed()
+  const born = ann.baby_name || ann.birth_date
+    ? `<div class="banner born">${POPPY(40, "ic")}<span>Welcome to the world</span><span class="big-name">${esc(ann.baby_name || CONFIG.babyName)} 🎉</span>
+       <span class="muted">${esc([ann.birth_date && `Born ${longDate(ann.birth_date)}`, ann.birth_weight].filter(Boolean).join(" · "))}</span>
+       ${ann.announce_note ? `<span>${esc(ann.announce_note)}</span>` : ""}</div>` : "";
+  $("statusBanner").innerHTML = born + (confirmed()
     ? `<div class="banner home">${POPPY(28, "ic")}<div><b>${esc(first)} is home! 🎉</b>Night 1 was ${esc(longDate(homecoming))}. The dates below are final.</div></div>`
-    : `<div class="banner est">${CAL_IC}<div><b>How this works</b>Sign up for a night: Night 1 is ${esc(first)}'s first night home. Dates are estimates for now. When ${esc(first)} arrives, every date updates automatically and ${esc(CONFIG.organizer)} will text you yours.</div></div>`;
+    : `<div class="banner est">${CAL_IC}<div><b>How this works</b>Sign up for a night: Night 1 is ${esc(first)}'s first night home. Dates are estimates for now. When ${esc(first)} arrives, every date updates automatically and ${esc(CONFIG.organizer)} will text you yours.</div></div>`);
 
   const mine = myNights();
   $("myBanner").innerHTML = mine.map(n => {
@@ -475,9 +617,25 @@ function render() {
   $("addBtn").onclick = () => openForm(next);
   $("progressBar").style.width = `${Math.round(claimed / CONFIG.nights * 100)}%`;
 
+  // Coffee drops
+  $("coffeeCard").hidden = !ready2; $("noteCard").hidden = !ready2;
+  if (ready2) {
+    const myCof = myCoffee(), today = isoDay(new Date()), chips = [];
+    for (let n = 1; n <= maxNight(); n++) {
+      const day = dateOf(n), c = coffee[n];
+      if (confirmed() && day < today && !c) continue;
+      const label = `<b>${esc(shortDate(day).replace(/^\w+ /, ""))}</b>`;
+      chips.push(c ? `<span class="chip taken${myCof.includes(n) ? " mine" : ""}">${label} ☕ ${esc(firstName(c.name))}</span>`
+                   : `<button class="chip" data-coffee="${n}">${label} + coffee</button>`);
+    }
+    $("coffeeChips").innerHTML = chips.join("");
+    document.querySelectorAll("[data-coffee]").forEach(b => b.onclick = () => openCoffee(+b.dataset.coffee));
+    $("noteBtn").onclick = openNote;
+  }
+
   const rows = Object.values(signups).sort((a, b) => a.night - b.night);
   $("whoList").innerHTML = rows.length
-    ? `<ul class="list">${rows.map(r => `<li><span class="d">Night ${r.night}<small>${esc(shortDate(dateOf(r.night)))}${confirmed() ? "" : " (est.)"}</small></span><span class="w"><b>${esc(r.name)}</b> · ${esc(r.meal)}</span></li>`).join("")}</ul>`
+    ? `<ul class="list">${rows.map(r => `<li><span class="d">Night ${r.night}<small>${esc(shortDate(dateOf(r.night)))}${confirmed() ? "" : " (est.)"}</small></span><span class="w"><b>${esc(r.name)}</b> · ${esc(r.meal)}${coffee[r.night] ? `<br><span style="color:var(--muted);font-size:13.5px">☕ ${esc(coffee[r.night].name)} is bringing coffee</span>` : ""}</span></li>`).join("")}</ul>`
     : `<p class="empty">No meals claimed yet. Be the first!</p>`;
 
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openForm(+b.dataset.open));
@@ -486,10 +644,11 @@ function render() {
 
 async function refresh() {
   try {
-    const { rows, home } = await DB.load();
-    signups = Object.fromEntries(rows.map(r => [r.night, r]));
-    homecoming = home;
-    render();
+    const d = await DB.load();
+    signups = Object.fromEntries(d.rows.map(r => [r.night, r]));
+    coffee = Object.fromEntries(d.coffee.map(r => [r.night, r]));
+    homecoming = d.home; ann = d.settings || {}; ready2 = d.ready2;
+    renderHeader(); render();
   } catch (e) {
     $("calendar").innerHTML = `<p class="status error">Couldn't load the calendar. Try refreshing the page.</p>`;
     console.error(e);
@@ -504,7 +663,7 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
 function dateLine(n) {
   return confirmed()
     ? `<p class="when">Night ${n} · ${esc(longDate(dateOf(n)))}</p>`
-    : `<p class="when">Night ${n} · around ${esc(longDate(dateOf(n)))}</p><p class="hint">Estimated. The exact date is set when ${esc(CONFIG.babyName.replace(/^Baby\s+/i, ""))} comes home.</p>`;
+    : `<p class="when">Night ${n} · around ${esc(longDate(dateOf(n)))}</p><p class="hint">Estimated. The exact date is set when ${esc(babyFirst())} comes home.</p>`;
 }
 
 function showTaken(n, fromLink = false) {
@@ -546,7 +705,7 @@ async function submit(n) {
     let mine = []; try { mine = JSON.parse(lsGet("poppy-mine") || "[]"); } catch {}
     lsSet("poppy-mine", JSON.stringify([...new Set([...mine, n])])); lsSet("poppy-name", name); lsSet("poppy-phone", phone);
     signups[n] = { night: n, name, meal }; render();
-    const first = CONFIG.babyName.replace(/^Baby\s+/i, "");
+    const first = babyFirst();
     $("sheet").innerHTML = `<div class="center">${POPPY()}<h3>Thank you, ${esc(firstName(name))}!</h3>${dateLine(n)}
       <p style="margin:10px 0 0">${confirmed() ? `${esc(CONFIG.organizer)} will text you the address.` : `${esc(CONFIG.organizer)} will text you your exact date and the address once ${esc(first)} is home.`}</p>
       ${confirmed() ? `<div style="margin-top:14px">${calButtons(dateOf(n), meal)}</div>` : ""}
@@ -561,6 +720,91 @@ async function submit(n) {
   }
 }
 
+function myCoffee() {
+  let mine = []; try { mine = JSON.parse(lsGet("poppy-coffee") || "[]"); } catch {}
+  const me = (lsGet("poppy-name") || "").toLowerCase();
+  return mine.filter(n => coffee[n] && coffee[n].name.toLowerCase() === me);
+}
+
+function dayLine(n) {
+  return confirmed()
+    ? `<p class="when">${esc(longDate(dateOf(n)))}</p>`
+    : `<p class="when">Day ${n} home · around ${esc(longDate(dateOf(n)))}</p><p class="hint">Estimated. ${esc(CONFIG.organizer)} will text you the exact day once ${esc(babyFirst())} is home.</p>`;
+}
+
+function openCoffee(n) {
+  $("sheet").innerHTML = `<div class="center"><div class="big">☕</div><h3>Bring a coffee</h3>${dayLine(n)}</div>
+    <form id="form" novalidate>
+      <label for="c-name">Your name</label>
+      <input id="c-name" autocomplete="name" value="${esc(lsGet("poppy-name") || "")}">
+      <label for="c-drink">What are you bringing? <small>(optional)</small></label>
+      <input id="c-drink" placeholder="e.g. Dutch Bros or 7 Brew, plus a pastry">
+      <label for="c-phone">Phone <small>(only ${esc(CONFIG.organizer)} sees this)</small></label>
+      <input id="c-phone" type="tel" autocomplete="tel" value="${esc(lsGet("poppy-phone") || "")}">
+      <p class="hint" style="margin-top:8px">Mornings are perfect. ${esc(CONFIG.organizer)} will text you the address.</p>
+      <p class="form-error" id="formError"></p>
+      <div class="actions"><button type="button" class="btn" id="x">Cancel</button><button type="submit" class="btn primary" id="submit">Count me in</button></div>
+    </form>`;
+  $("x").onclick = close;
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $("c-name").value.trim(), drink = $("c-drink").value.trim(), phone = $("c-phone").value.trim();
+    if (!name) return void ($("formError").textContent = "Please add your name.");
+    if (phone.replace(/\D/g, "").length < 10) return void ($("formError").textContent = `Please add your phone number so ${CONFIG.organizer} can text you the address.`);
+    const btn = $("submit"); btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      await DB.claimCoffee({ night: n, name: name.slice(0, 80), drink: drink.slice(0, 120), phone: phone.slice(0, 40) });
+      let mine = []; try { mine = JSON.parse(lsGet("poppy-coffee") || "[]"); } catch {}
+      lsSet("poppy-coffee", JSON.stringify([...new Set([...mine, n])])); lsSet("poppy-name", name); lsSet("poppy-phone", phone);
+      coffee[n] = { night: n, name }; render();
+      $("sheet").innerHTML = `<div class="center"><div class="big">☕</div><h3>Thank you, ${esc(firstName(name))}!</h3>${dayLine(n)}
+        <p style="margin:10px 0 0">${esc(CONFIG.organizer)} will text you the address${confirmed() ? "" : " and exact day"}.</p>
+        <div class="actions"><button class="btn primary" id="x">Done</button></div></div>`;
+      $("x").onclick = close; refresh();
+    } catch (err) {
+      $("formError").textContent = err.status === 409 || err.message === "taken" ? "Someone just grabbed that day! Please pick another." : "Something went wrong. Please try again.";
+      btn.disabled = false; btn.textContent = "Count me in"; if (err.status === 409) refresh();
+    }
+  };
+  dlg.showModal();
+}
+
+const KINDS = { encouragement: "Encouragement", advice: "Advice", love: "Just love 💚" };
+function openNote() {
+  $("sheet").innerHTML = `<div class="center"><div class="big">💌</div><h3>A note for ${esc(CONFIG.parents)}</h3>
+    <p class="hint">They'll get to keep every note. Only ${esc(CONFIG.parents)} will see it.</p></div>
+    <form id="form" novalidate>
+      <label>What kind of note?</label>
+      <div class="kinds">${Object.entries(KINDS).map(([k, v], i) => `<label><input type="radio" name="kind" value="${k}"${i === 2 ? " checked" : ""}><span>${v}</span></label>`).join("")}</div>
+      <label for="n-msg">Your note</label>
+      <textarea id="n-msg" maxlength="1000" style="min-height:120px" placeholder="You two are going to be amazing…"></textarea>
+      <div class="counter" id="n-count">0 / 1000</div>
+      <label for="n-name">From</label>
+      <input id="n-name" autocomplete="name" value="${esc(lsGet("poppy-name") || "")}">
+      <p class="form-error" id="formError"></p>
+      <div class="actions"><button type="button" class="btn" id="x">Cancel</button><button type="submit" class="btn primary" id="submit">Send note</button></div>
+    </form>`;
+  $("x").onclick = close;
+  $("n-msg").oninput = () => { $("n-count").textContent = `${$("n-msg").value.length} / 1000`; };
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const message = $("n-msg").value.trim(), name = $("n-name").value.trim();
+    const kind = (document.querySelector('input[name="kind"]:checked') || {}).value || "love";
+    if (!message) return void ($("formError").textContent = "Write a little something first!");
+    if (!name) return void ($("formError").textContent = "Please add your name so they know who it's from.");
+    const btn = $("submit"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      await DB.addNote({ name: name.slice(0, 80), kind, message: message.slice(0, 1000) });
+      lsSet("poppy-name", name);
+      $("sheet").innerHTML = `<div class="center"><div class="big">💌</div><h3>Your note is saved!</h3>
+        <p>${esc(CONFIG.parents)} will see it on their page. Thank you for loving on them, ${esc(firstName(name))}.</p>
+        <div class="actions"><button class="btn primary" id="x">Done</button></div></div>`;
+      $("x").onclick = close;
+    } catch { $("formError").textContent = "Something went wrong. Please try again."; btn.disabled = false; btn.textContent = "Send note"; }
+  };
+  dlg.showModal();
+}
+
 /* ---------- Organizer view ---------- */
 let pass = "";
 async function orgOpen() {
@@ -570,21 +814,24 @@ async function orgOpen() {
     const rows = await DB.orgList(pass);
     lsSet("poppy-org", pass);
     $("orgLogin").hidden = true; $("orgPanel").hidden = false;
-    const { home } = await DB.load(); homecoming = home;
+    const d = await DB.load(); homecoming = d.home; ann = d.settings || {}; ready2 = d.ready2;
     $("o-home").value = homecoming || "";
     $("o-addr").value = lsGet("poppy-addr") || "";
+    $("a-name").value = ann.baby_name || ""; $("a-born").value = ann.birth_date || "";
+    $("a-weight").value = ann.birth_weight || ""; $("a-note").value = ann.announce_note || "";
     renderOrgList(rows);
+    orgExtras();
   } catch (e) {
     $("o-loginErr").textContent = /passcode/i.test(e.message) ? "That passcode didn't work." : "Couldn't connect. Check your Supabase settings.";
   }
 }
 
 function smsLink(r) {
-  const first = CONFIG.babyName.replace(/^Baby\s+/i, ""), addr = $("o-addr").value.trim();
+  const first = babyFirst(), addr = $("o-addr").value.trim();
   const fmt = (hm) => { let [h, m] = hm.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, "0")}` : `${h}`; };
   const window_ = `${fmt(CONFIG.dropoffStart)}–${fmt(CONFIG.dropoffEnd)} PM`;
   const body = confirmed()
-    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your meal night is ${longDate(dateOf(r.night))}, drop-off ${window_}.${addr ? ` Address: ${addr}.` : ""} Add it to your calendar here: ${location.origin}${location.pathname}?night=${r.night} Thank you so much! – ${CONFIG.organizer}`
+    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your meal night is ${longDate(dateOf(r.night))}, drop-off ${window_}.${addr ? ` Address: ${addr}.` : ""} Add it to your calendar here: ${SITE}?night=${r.night}${ready2 ? ` And if you'd like, leave ${CONFIG.parents} a note: ${SITE}?note` : ""} Thank you so much! – ${CONFIG.organizer}`
     : `Hi ${firstName(r.name)}! Thanks for signing up for ${first}'s meal train 🌿 You're on Night ${r.night} (around ${longDate(dateOf(r.night))}). I'll text you the exact date once ${first} is home! – ${CONFIG.organizer}`;
   return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
 }
@@ -614,6 +861,94 @@ function renderOrgList(rows) {
   });
 }
 
+const NEED2 = `<p class="empty">Run <b>setup-2.sql</b> in Supabase to turn this on.</p>`;
+async function orgExtras() {
+  if (!ready2) { ["orgCoffee", "orgNotes"].forEach(id => $(id).innerHTML = NEED2); $("f-link").value = "Run setup-2.sql in Supabase first"; return; }
+  try {
+    const code = await DB.familyCode(pass), link = `${SITE}?family=${code}${DEMO ? "&demo" : ""}`;
+    $("f-link").value = link; $("f-open").href = link;
+    const msg = `Abby & Connor! 💚 Your village has been busy. Here's your own page with every dinner on the way and notes from everyone who loves you: ${link}`;
+    $("f-text").href = `sms:?&body=${encodeURIComponent(msg)}`;
+    $("f-copy").onclick = async () => { try { await navigator.clipboard.writeText(link); $("f-msg").textContent = "Link copied!"; } catch { $("f-link").select(); } };
+  } catch { $("f-link").value = "Couldn't load the link."; }
+  renderOrgCoffee(await DB.orgCoffee(pass).catch(() => []));
+  renderOrgNotes(await DB.orgNotes(pass).catch(() => []));
+}
+
+function coffeeSms(r) {
+  const first = babyFirst(), addr = $("o-addr").value.trim();
+  const body = confirmed()
+    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your coffee drop is ${longDate(dateOf(r.night))} (mornings are perfect).${addr ? ` Address: ${addr}.` : ""} If you'd like, leave ${CONFIG.parents} a note too: ${SITE}?note Thank you! – ${CONFIG.organizer}`
+    : `Hi ${firstName(r.name)}! Thanks for signing up for a coffee drop ☕ You're on day ${r.night} home (around ${longDate(dateOf(r.night))}). I'll text you the exact day once ${first} is home! – ${CONFIG.organizer}`;
+  return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
+}
+
+function renderOrgCoffee(rows) {
+  $("orgCoffee").innerHTML = rows.length ? rows.map(r => `<div class="org-row">
+      <div class="top"><span>${esc(r.name)}</span><span>${esc(shortDate(dateOf(r.night)))}${confirmed() ? "" : " (est.)"}</span></div>
+      ${r.drink ? `<div class="meta">☕ ${esc(r.drink)}</div>` : ""}
+      <div class="meta">📞 ${esc(r.phone || "—")}</div>
+      <div class="actions">${r.phone ? `<a class="btn small primary" href="${esc(coffeeSms(r))}">Text</a>` : ""}<button class="btn small" data-cdel="${r.night}">Remove</button></div></div>`).join("")
+    : `<p class="empty">No coffee drops yet.</p>`;
+  document.querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => {
+    if (!confirm("Remove this coffee drop?")) return;
+    await DB.coffeeRemove(pass, +b.dataset.cdel); renderOrgCoffee(await DB.orgCoffee(pass));
+  });
+}
+
+function renderOrgNotes(rows) {
+  $("orgNotes").innerHTML = rows.length ? `<p class="hint-p">${rows.length} note${rows.length > 1 ? "s" : ""} so far. Remove any that shouldn't be there.</p>` + rows.map(n => `<div class="org-row">
+      <div class="top"><span>${esc(n.name)}</span><span>${esc(KINDS[n.kind] || "")}</span></div>
+      <div class="meta" style="white-space:pre-wrap">${esc(n.message)}</div>
+      <div class="actions"><button class="btn small" data-ndel="${n.id}">Remove</button></div></div>`).join("")
+    : `<p class="empty">No notes yet.</p>`;
+  document.querySelectorAll("[data-ndel]").forEach(b => b.onclick = async () => {
+    if (!confirm("Remove this note?")) return;
+    await DB.noteRemove(pass, +b.dataset.ndel); renderOrgNotes(await DB.orgNotes(pass));
+  });
+}
+
+async function saveAnnouncement(clear) {
+  if (!ready2) return void ($("a-msg").textContent = "Run setup-2.sql in Supabase first.");
+  const a = clear ? { p_name: null, p_born: null, p_weight: null, p_note: null }
+                  : { p_name: $("a-name").value.trim() || null, p_born: $("a-born").value || null, p_weight: $("a-weight").value.trim() || null, p_note: $("a-note").value.trim() || null };
+  $("a-msg").textContent = "Saving…";
+  try {
+    await DB.announce(pass, a);
+    ann = { baby_name: a.p_name, birth_date: a.p_born, birth_weight: a.p_weight, announce_note: a.p_note };
+    if (clear) ["a-name", "a-born", "a-weight", "a-note"].forEach(id => $(id).value = "");
+    $("a-msg").textContent = clear ? "Announcement hidden." : "Saved! It's at the top of the meal train now.";
+  } catch { $("a-msg").textContent = "Couldn't save. Try again."; }
+}
+
+/* ---------- Abby & Connor's page ---------- */
+async function loadFamily(code) {
+  try {
+    const d = await DB.family(code);
+    ann = d.settings || {}; homecoming = ann.homecoming || null;
+    signups = Object.fromEntries(d.signups.map(r => [r.night, r]));
+    coffee = Object.fromEntries(d.coffee.map(r => [r.night, r]));
+    renderHeader();
+    $("eyebrow").textContent = `For ${CONFIG.parents}`;
+    $("subtitle").textContent = `Your village can't wait to take care of you. Here's everyone who's bringing dinner, plus notes from people who love you.`;
+    $("famStats").innerHTML = [[d.signups.length, "dinner"], [d.coffee.length, "coffee"], [d.notes.length, "note"]]
+      .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}${n === 1 ? "" : "s"}</span></div>`).join("");
+    const nights = [...new Set([...d.signups.map(r => r.night), ...d.coffee.map(r => r.night)])].sort((a, b) => a - b);
+    $("famMeals").innerHTML = nights.length ? nights.map(n => {
+      const s = signups[n], c = coffee[n];
+      return `<div class="fam-night"><span class="d">${esc(shortDate(dateOf(n)))}<small>${confirmed() ? `Night ${n}` : `Night ${n} (est.)`}</small></span>
+        <span class="w">${s ? `<b>${esc(s.name)}</b> · ${esc(s.meal)}` : ""}
+        ${c ? `<div class="cof"${s ? "" : ' style="margin-top:0"'}>☕ ${esc(c.name)}${c.drink ? ` · ${esc(c.drink)}` : ""}</div>` : ""}</span></div>`;
+    }).join("") : `<p class="empty">Sign-ups will show up here.</p>`;
+    $("famNotes").innerHTML = d.notes.length ? `<div class="notes-grid">${d.notes.map(n => `<div class="note-item">
+        <span class="kind">${esc(KINDS[n.kind] || "Note")}</span><p>${esc(n.message)}</p><div class="from">— ${esc(n.name)}</div></div>`).join("")}</div>`
+      : `<p class="empty">Notes from friends will show up here. 💌</p>`;
+  } catch (e) {
+    $("famMeals").innerHTML = `<p class="status error">${/code/i.test(e.message) ? "This link doesn't look right. Ask " + esc(CONFIG.organizer) + " to send it again." : "Couldn't load right now. Try refreshing."}</p>`;
+    $("famNotes").innerHTML = ""; $("famStats").innerHTML = "";
+  }
+}
+
 async function saveHome(d) {
   $("o-homeMsg").textContent = "Saving…";
   try {
@@ -621,13 +956,19 @@ async function saveHome(d) {
     $("o-home").value = d || "";
     $("o-homeMsg").textContent = d ? `Saved! Night 1 is now ${longDate(d)}. Everyone's dates have moved.` : "Back to estimated dates.";
     renderOrgList(await DB.orgList(pass));
+    if (ready2) renderOrgCoffee(await DB.orgCoffee(pass));
   } catch { $("o-homeMsg").textContent = "Couldn't save. Try again."; }
 }
 
 /* ---------- Start ---------- */
 renderHeader();
 const notSetUp = !DEMO && CONFIG.SUPABASE_ANON_KEY.includes("YOUR-ANON-KEY");
-if (params.has("organizer")) {
+if (params.has("family")) {
+  $("publicView").hidden = true; $("familyView").hidden = false;
+  $("famPrint").onclick = () => window.print();
+  loadFamily(params.get("family"));
+  setInterval(() => loadFamily(params.get("family")), 60000);
+} else if (params.has("organizer")) {
   $("publicView").hidden = true; $("orgView").hidden = false;
   $("subtitle").textContent = "Organizer tools";
   $("o-go").onclick = orgOpen;
@@ -635,7 +976,9 @@ if (params.has("organizer")) {
   $("o-save").onclick = () => $("o-home").value && saveHome($("o-home").value);
   $("o-clear").onclick = () => confirm("Go back to estimated dates?") && saveHome(null);
   $("o-addr").oninput = () => { lsSet("poppy-addr", $("o-addr").value); };
-  $("o-addr").onchange = async () => renderOrgList(await DB.orgList(pass));
+  $("o-addr").onchange = async () => { renderOrgList(await DB.orgList(pass)); if (ready2) renderOrgCoffee(await DB.orgCoffee(pass)); };
+  $("a-save").onclick = () => saveAnnouncement(false);
+  $("a-clear").onclick = () => confirm("Hide the announcement?") && saveAnnouncement(true);
   if (lsGet("poppy-org") || DEMO) orgOpen();
 } else if (notSetUp) {
   render();
@@ -643,7 +986,10 @@ if (params.has("organizer")) {
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = null);
 } else {
   const linked = parseInt(params.get("night"), 10);
-  refresh().then(() => { if (linked && signups[linked]) showTaken(linked, true); });
+  refresh().then(() => {
+    if (linked && signups[linked]) showTaken(linked, true);
+    else if (params.has("note") && ready2) openNote();
+  });
   setInterval(() => { if (!dlg.open) refresh(); }, 30000);
 }
 </script>

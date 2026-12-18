@@ -35,3 +35,13 @@ The organizer screen also lets you **Move** someone to a different night or **Re
 ## Good to know
 - Supabase pauses free projects after about a week with no visits. Once the link is out, the traffic keeps it awake. If it ever pauses, click **Restore** in Supabase.
 - Before sending the link, sign up for a test night on your own iPhone and try **Apple Calendar**. Then remove the test from the organizer screen.
+
+## 5. Part 2: announcement, coffee drops, notes and Abby & Connor's page
+1. In Supabase, open **SQL Editor**, then **New query**. Paste all of `setup-2.sql` and click **Run**. It only adds new things, so existing sign-ups and your passcode stay exactly as they are.
+2. Refresh the meal train. You'll see **☕ Coffee drops** and **Write Abby & Connor a note**.
+3. On the organizer page (`/?organizer`):
+   - **Baby announcement:** fill in only what Abby & Connor want shared (name, birthday, weight, a short note). It appears at the top of the meal train. **Hide it** removes it.
+   - **For Abby & Connor:** their private page link. **Text Abby & Connor** opens Messages with the link and a sweet note; pick them as the recipients. **Preview** lets you see what they'll see.
+   - **Coffee drops** and **Notes:** see everyone who signed up, text coffee people their day, and remove any note that shouldn't be there.
+- Meal and coffee texts now include a link for people to leave Abby & Connor a note (`/?note`).
+- On their page, **Save as PDF / Print** turns everything into a keepsake for the baby book.
