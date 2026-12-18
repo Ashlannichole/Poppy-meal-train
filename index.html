@@ -156,6 +156,18 @@
   .chip.taken { background: var(--sage-light); border: 1px solid var(--sage); cursor: default; }
   .chip.mine { background: var(--sage-dark); border-color: var(--sage-dark); color: #fff; }
   .chip.mine b { color: #fff; }
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; align-items: stretch; }
+  .quick > .quick-card { margin: 0; height: 100%; align-self: stretch; }
+  .quick-card { font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px;
+                background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 13px;
+                transition: border-color .15s, transform .08s; }
+  .quick-card:hover { border-color: var(--sage); }
+  .quick-card:active { transform: scale(.98); }
+  .quick-card.note { background: var(--sage-light); border-color: var(--sage); }
+  .quick-card .q-ic { font-size: 26px; line-height: 1; margin-bottom: 4px; }
+  .quick-card b { font-family: "Fraunces", Georgia, serif; font-size: 17px; font-weight: 600; }
+  .quick-card .q-sub { font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .quick-card .q-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--sage-dark); }
   .note-card { display: flex; gap: 14px; align-items: flex-start; background: var(--sage-light); border-color: var(--sage); }
   .note-card h2 { margin-bottom: 4px; }
   .note-card .note-ic { font-size: 34px; line-height: 1; }
@@ -228,23 +240,23 @@
       <p class="note" id="note"></p>
     </section>
 
+    <div class="quick" id="quickRow" hidden>
+      <button class="quick-card" id="coffeeBtn">
+        <span class="q-ic">☕</span><b>Bring a coffee</b>
+        <span class="q-sub">Can't do dinner? Abby loves Dutch Bros &amp; 7 Brew</span>
+        <span class="q-go" id="coffeeMeta">Pick a day →</span>
+      </button>
+      <button class="quick-card note" id="noteBtn">
+        <span class="q-ic">💌</span><b>Write a note</b>
+        <span class="q-sub">Encouragement, advice, or just love for Abby &amp; Connor</span>
+        <span class="q-go">Write one →</span>
+      </button>
+    </div>
+
     <div class="progress"><span id="progressText">Loading…</span><div class="bar"><i id="progressBar"></i></div></div>
 
     <main id="calendar"><p class="status">Loading the calendar…</p></main>
     <div id="addNight"></div>
-
-    <section class="card" id="coffeeCard" hidden>
-      <h2 class="dot">☕ Coffee drops</h2>
-      <p class="hint-p">Can't do a whole dinner? New parents run on coffee. Abby loves Dutch Bros and 7 Brew. Pick a day:</p>
-      <div class="chips" id="coffeeChips"></div>
-    </section>
-
-    <section class="card note-card" id="noteCard" hidden>
-      <div class="note-ic">💌</div>
-      <div><h2>Write Abby &amp; Connor a note</h2>
-      <p class="hint-p">Words of encouragement, your best advice, or just some love. They'll get to keep every note.</p>
-      <button class="btn primary" id="noteBtn">Write a note</button></div>
-    </section>
 
     <section class="card">
       <h2 class="dot">Who's bringing what</h2>
@@ -617,19 +629,12 @@ function render() {
   $("addBtn").onclick = () => openForm(next);
   $("progressBar").style.width = `${Math.round(claimed / CONFIG.nights * 100)}%`;
 
-  // Coffee drops
-  $("coffeeCard").hidden = !ready2; $("noteCard").hidden = !ready2;
+  // Coffee + note shortcuts (above the calendar)
+  $("quickRow").hidden = !ready2;
   if (ready2) {
-    const myCof = myCoffee(), today = isoDay(new Date()), chips = [];
-    for (let n = 1; n <= maxNight(); n++) {
-      const day = dateOf(n), c = coffee[n];
-      if (confirmed() && day < today && !c) continue;
-      const label = `<b>${esc(shortDate(day).replace(/^\w+ /, ""))}</b>`;
-      chips.push(c ? `<span class="chip taken${myCof.includes(n) ? " mine" : ""}">${label} ☕ ${esc(firstName(c.name))}</span>`
-                   : `<button class="chip" data-coffee="${n}">${label} + coffee</button>`);
-    }
-    $("coffeeChips").innerHTML = chips.join("");
-    document.querySelectorAll("[data-coffee]").forEach(b => b.onclick = () => openCoffee(+b.dataset.coffee));
+    const nCof = Object.keys(coffee).length;
+    $("coffeeMeta").textContent = nCof ? `${nCof} coffee${nCof > 1 ? "s" : ""} so far · Pick a day →` : "Pick a day →";
+    $("coffeeBtn").onclick = openCoffeePicker;
     $("noteBtn").onclick = openNote;
   }
 
@@ -730,6 +735,24 @@ function dayLine(n) {
   return confirmed()
     ? `<p class="when">${esc(longDate(dateOf(n)))}</p>`
     : `<p class="when">Day ${n} home · around ${esc(longDate(dateOf(n)))}</p><p class="hint">Estimated. ${esc(CONFIG.organizer)} will text you the exact day once ${esc(babyFirst())} is home.</p>`;
+}
+
+function openCoffeePicker() {
+  const myCof = myCoffee(), today = isoDay(new Date()), chips = [];
+  for (let n = 1; n <= maxNight(); n++) {
+    const day = dateOf(n), c = coffee[n];
+    if (confirmed() && day < today && !c) continue;
+    const label = `<b>${esc(shortDate(day).replace(/^\w+ /, ""))}</b>`;
+    chips.push(c ? `<span class="chip taken${myCof.includes(n) ? " mine" : ""}">${label} ☕ ${esc(firstName(c.name))}</span>`
+                 : `<button class="chip" data-coffee="${n}">${label} + coffee</button>`);
+  }
+  $("sheet").innerHTML = `<div class="center"><div class="big">☕</div><h3>Bring a coffee</h3>
+      <p class="hint">New parents run on coffee! Abby loves Dutch Bros and 7 Brew. Pick a day${confirmed() ? "" : " (dates are estimates until Poppy is home)"}:</p></div>
+    <div class="chips" style="justify-content:center;margin-top:10px">${chips.join("")}</div>
+    <div class="actions"><button class="btn" id="x">Close</button></div>`;
+  $("x").onclick = close;
+  document.querySelectorAll("[data-coffee]").forEach(b => b.onclick = () => openCoffee(+b.dataset.coffee));
+  if (!dlg.open) dlg.showModal();
 }
 
 function openCoffee(n) {
