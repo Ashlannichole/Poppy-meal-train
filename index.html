@@ -368,7 +368,7 @@ const CONFIG = {
     ["Favorites", "Pasta, pizza, burgers, casseroles (poppy seed chicken is Abby's favorite!), breakfast tacos, coffee cake & breakfast cakes"],
     ["No thanks", "Onions or bacon"],
     ["Takeout", "Chili's, McDonald's, Chick-fil-A"],
-    ["Treats", "Abby loves Dutch Bros & 7 Brew (Connor just goes along for the ride 😆)"],
+    ["Coffee", "Anything festive! A classic Christmas peppermint drink is Abby's go-to, and Connor's happy with the same. Dutch Bros & 7 Brew are their favorite spots ☕"],
     ["Drop-off", "5:00–6:30 PM, cooler on the front porch"],
     ["Address", "Texted to you after you sign up"],
   ],
@@ -747,7 +747,7 @@ function openCoffeePicker() {
                  : `<button class="chip" data-coffee="${n}">${label} + coffee</button>`);
   }
   $("sheet").innerHTML = `<div class="center"><div class="big">☕</div><h3>Bring a coffee</h3>
-      <p class="hint">New parents run on coffee! Abby loves Dutch Bros and 7 Brew. Pick a day${confirmed() ? "" : " (dates are estimates until Poppy is home)"}:</p></div>
+      <p class="hint">New parents run on coffee! Any holiday drink is a hit (peppermint is their favorite), from Dutch Bros or 7 Brew. Pick a day${confirmed() ? "" : " (dates are estimates until Poppy is home)"}:</p></div>
     <div class="chips" style="justify-content:center;margin-top:10px">${chips.join("")}</div>
     <div class="actions"><button class="btn" id="x">Close</button></div>`;
   $("x").onclick = close;
@@ -761,7 +761,7 @@ function openCoffee(n) {
       <label for="c-name">Your name</label>
       <input id="c-name" autocomplete="name" value="${esc(lsGet("poppy-name") || "")}">
       <label for="c-drink">What are you bringing? <small>(optional)</small></label>
-      <input id="c-drink" placeholder="e.g. Dutch Bros or 7 Brew, plus a pastry">
+      <input id="c-drink" placeholder="e.g. 2 peppermint drinks from Dutch Bros">
       <label for="c-phone">Phone <small>(only ${esc(CONFIG.organizer)} sees this)</small></label>
       <input id="c-phone" type="tel" autocomplete="tel" value="${esc(lsGet("poppy-phone") || "")}">
       <p class="hint" style="margin-top:8px">Mornings are perfect. ${esc(CONFIG.organizer)} will text you the address.</p>
