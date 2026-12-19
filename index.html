@@ -192,6 +192,8 @@
   .fam-night .d { flex: 0 0 82px; font-weight: 700; color: var(--sage-dark); font-size: 13.5px; line-height: 1.3; }
   .fam-night .d small { display: block; color: var(--muted); font-weight: 600; }
   .fam-night .w { flex: 1; min-width: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+  .fam-night .meal-note { margin-top: 4px; font-size: 13.5px; font-style: italic; background: var(--sage-light);
+                          border-radius: 10px; padding: 6px 10px; white-space: pre-wrap; }
   .fam-night .cof { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
   .notes-grid { display: grid; gap: 10px; }
   .note-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; break-inside: avoid; }
@@ -485,7 +487,7 @@ const DB = {
     await api("/notes", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
   },
   async family(code) {
-    if (DEMO) return { settings: { ...demoDB.settings, homecoming: demoDB.home }, signups: demoDB.rows, coffee: demoDB.coffee, notes: demoDB.notes };
+    if (DEMO) return { settings: { ...demoDB.settings, homecoming: demoDB.home }, signups: demoDB.rows.map(r => ({ ...r, note: r.notes || null })), coffee: demoDB.coffee, notes: demoDB.notes };
     return rpc("family_view", { p_code: code });
   },
   async announce(p, a) { if (DEMO) { demoDB.settings = a.p_name ? { baby_name: a.p_name, birth_date: a.p_born, birth_weight: a.p_weight, announce_note: a.p_note } : {}; return; } return rpc("set_announcement", { p_passcode: p, ...a }); },
@@ -690,8 +692,8 @@ function openForm(n) {
       <input id="f-meal" placeholder="e.g. chicken enchiladas + salad">
       <label for="f-phone">Phone <small>(only ${esc(CONFIG.organizer)} sees this)</small></label>
       <input id="f-phone" type="tel" autocomplete="tel" value="${esc(lsGet("poppy-phone") || "")}">
-      <label for="f-notes">Anything else? <small>(optional, private)</small></label>
-      <textarea id="f-notes" placeholder="e.g. I'll bring it frozen, or I can only do weekends"></textarea>
+      <label for="f-notes">Note for ${esc(CONFIG.parents)} <small>(optional, they'll see this)</small></label>
+      <textarea id="f-notes" placeholder="e.g. It's frozen: bake at 350° for 45 min. Enjoy!"></textarea>
       <p class="form-error" id="formError"></p>
       <div class="actions"><button type="button" class="btn" id="x">Cancel</button><button type="submit" class="btn primary" id="submit">Claim Night ${n}</button></div>
     </form>`;
@@ -960,7 +962,7 @@ async function loadFamily(code) {
     $("famMeals").innerHTML = nights.length ? nights.map(n => {
       const s = signups[n], c = coffee[n];
       return `<div class="fam-night"><span class="d">${esc(shortDate(dateOf(n)))}<small>${confirmed() ? `Night ${n}` : `Night ${n} (est.)`}</small></span>
-        <span class="w">${s ? `<b>${esc(s.name)}</b> · ${esc(s.meal)}` : ""}
+        <span class="w">${s ? `<b>${esc(s.name)}</b> · ${esc(s.meal)}${s.note ? `<div class="meal-note">“${esc(s.note)}”</div>` : ""}` : ""}
         ${c ? `<div class="cof"${s ? "" : ' style="margin-top:0"'}>☕ ${esc(c.name)}${c.drink ? ` · ${esc(c.drink)}` : ""}</div>` : ""}</span></div>`;
     }).join("") : `<p class="empty">Sign-ups will show up here.</p>`;
     $("famNotes").innerHTML = d.notes.length ? `<div class="notes-grid">${d.notes.map(n => `<div class="note-item">

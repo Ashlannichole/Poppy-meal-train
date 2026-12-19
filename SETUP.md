@@ -45,3 +45,8 @@ The organizer screen also lets you **Move** someone to a different night or **Re
    - **Coffee drops** and **Notes:** see everyone who signed up, text coffee people their day, and remove any note that shouldn't be there.
 - Meal and coffee texts now include a link for people to leave Abby & Connor a note (`/?note`).
 - On their page, **Save as PDF / Print** turns everything into a keepsake for the baby book.
+
+## 6. Part 3: sign-up notes on Abby & Connor's page
+1. First, open the organizer page and read the notes people already left when signing up. The form used to call that box private, so make sure none of them were meant only for you (anything like "I can only do weekends").
+2. In Supabase, open **SQL Editor**, then **New query**. Paste in `setup-3.sql` and click **Run**.
+3. Each person's note now shows under their meal on Abby & Connor's page. The sign-up form now says the note goes to Abby & Connor.
