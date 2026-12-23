@@ -50,3 +50,11 @@ The organizer screen also lets you **Move** someone to a different night or **Re
 1. First, open the organizer page and read the notes people already left when signing up. The form used to call that box private, so make sure none of them were meant only for you (anything like "I can only do weekends").
 2. In Supabase, open **SQL Editor**, then **New query**. Paste in `setup-3.sql` and click **Run**.
 3. Each person's note now shows under their meal on Abby & Connor's page. The sign-up form now says the note goes to Abby & Connor.
+
+## 7. Part 4: "Share the news" + birth announcement texts
+1. In Supabase, open **SQL Editor**, then **New query**. Paste in `setup-4.sql` and click **Run**. It only adds new things.
+2. Abby & Connor's page now has:
+   - An overview card at the top explaining each section (they can hide it), plus a **?** button that opens the full guide anytime.
+   - **Share the news:** they fill in the baby's name, birthday, weight and a note. It updates the meal train banner, the announcement texts and the keepsake PDF. It's the same announcement as on the organizer page, so either of you can fill it in.
+   - **Who should hear the news?:** they add names and phone numbers. Once the baby info is in, each person gets a **Text** button with the announcement already written. **Copy message** is for group chats.
+3. The organizer page has the same list under **Birth announcement texts**. Whoever texts someone, it's checked off for everyone ("✓ Texted by Ashlan" or "✓ Texted by Abby & Connor"). **Undo** un-checks it.

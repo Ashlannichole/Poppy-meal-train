@@ -207,6 +207,39 @@
   .note-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
   .note-item .from { margin-top: 8px; font-family: "Fraunces", serif; font-style: italic; color: var(--muted); }
   .print-only { display: none; }
+  .guide-card { background: var(--sage-light); border-color: var(--sage); }
+  .guide-card h2 { font-size: 20px; margin-bottom: 4px; }
+  .guide-list { display: grid; gap: 6px; }
+  .guide-item { display: flex; gap: 12px; align-items: flex-start; text-align: left; font: inherit; color: inherit; width: 100%;
+                background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+  .guide-item:hover { border-color: var(--sage); }
+  .guide-item.short { align-items: center; padding: 8px 12px; }
+  .guide-item.short::after { content: "›"; margin-left: auto; color: var(--sage-dark); font-size: 20px; }
+  .guide-item .gi { font-size: 22px; line-height: 1.2; flex: none; width: 28px; text-align: center; }
+  .guide-item b { display: block; font-size: 15px; }
+  .guide-item span.d { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+  .help-fab { position: fixed; right: 16px; bottom: 18px; width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
+              background: var(--sage-dark); color: #fff; font: 700 22px/1 "Fraunces", Georgia, serif; box-shadow: 0 6px 18px rgba(63,58,50,.25); z-index: 5; }
+  .flash { animation: flash 1.4s ease; }
+  @keyframes flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(95,117,82,0); } 25% { box-shadow: 0 0 0 4px rgba(95,117,82,.45); } }
+  .preview { background: #fff; border: 1px dashed var(--sage); border-radius: 14px; padding: 12px 14px; font-size: 14px;
+             white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  .preview-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 6px; }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; margin: 10px 0 0; }
+  .check input { width: 18px; height: 18px; accent-color: var(--sage-dark); }
+  .add-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 8px; }
+  @media (max-width: 420px) { .add-row { grid-template-columns: 1fr 1fr; } .add-row .btn { grid-column: span 2; } }
+  .contact { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .contact:last-child { border-bottom: none; }
+  .contact .who { flex: 1; min-width: 0; }
+  .contact .who b { display: block; }
+  .contact .who span { font-size: 13px; color: var(--muted); }
+  .contact .who .sent { color: var(--sage-dark); font-weight: 700; }
+  .contact .btns { display: flex; gap: 6px; flex: none; }
+  .contact .btn { padding: 7px 12px; font-size: 13.5px; }
+  .contact.done { opacity: .75; }
+  .xbtn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 6px; }
+  .tell-count { font-weight: 700; color: var(--sage-dark); font-size: 14px; margin: 14px 0 2px; }
   .birth-card { text-align: center; padding: 6px 10px 22px; margin-bottom: 18px; border-bottom: 1.5px dashed var(--sage); }
   .birth-card .welcome { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sage-dark); margin: 0; }
   .birth-card .bname { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 500; font-size: 46px; line-height: 1.05;
@@ -290,17 +323,42 @@
   <!-- ============ Abby & Connor's page (open with ?family=CODE) ============ -->
   <div id="familyView" hidden>
     <section class="birth-card print-only" id="famBirth"></section>
+
+    <section class="card no-print guide-card" id="famGuide">
+      <h2>Hi Abby &amp; Connor! 💚 Here's your page</h2>
+      <p class="hint-p">Your friends made this for you. Tap a line to jump there, or tap <b>?</b> anytime for more help.</p>
+      <div class="guide-list" id="guideList"></div>
+      <div class="actions"><button class="btn small" id="guideHide">Got it, hide this</button></div>
+    </section>
+
+    <section class="card no-print" id="famShare" hidden>
+      <h2 class="dot">Share the news</h2>
+      <p class="hint-p">When you're ready, fill in what you'd like people to know. It goes at the top of the meal train, in the announcement texts and on your keepsake. Leave anything blank you'd rather keep private.</p>
+      <label for="s-name">Baby's name</label><input id="s-name" placeholder="e.g. Poppy Rose">
+      <label for="s-born">Birthday</label><input id="s-born" type="date">
+      <label for="s-weight">Weight <small>(optional)</small></label><input id="s-weight" placeholder="e.g. 7 lb 4 oz">
+      <label for="s-note">A little note <small>(optional)</small></label><input id="s-note" placeholder="e.g. Everyone is happy and healthy!">
+      <div class="actions"><button class="btn primary small" id="s-save">Save &amp; share</button></div>
+      <p class="ok" id="s-msg"></p>
+    </section>
+
+    <section class="card no-print" id="famTell" hidden>
+      <h2 class="dot">📣 Who should hear the news?</h2>
+      <p class="hint-p">Add the people you want to tell. When the baby arrives, you or Ashlan can tap <b>Text</b> next to each name and the announcement is already written. Whoever sends it, it gets checked off so nobody gets texted twice.</p>
+      <div id="famContacts"></div>
+    </section>
     <div id="famStats" class="stats no-print"></div>
-    <section class="card no-print">
+    <section class="card no-print" id="famMealsCard">
       <h2 class="dot">Dinners on the way</h2>
       <div id="famMeals"><p class="empty">Loading…</p></div>
     </section>
-    <section class="card notes-card">
+    <section class="card notes-card" id="famNotesCard">
       <h2 class="dot">Notes from your village</h2>
       <div id="famNotes"><p class="empty">Loading…</p></div>
     </section>
     <div class="actions no-print" style="justify-content:center"><button class="btn primary" id="famPrint" style="flex:none">Save as PDF / Print</button></div>
     <footer class="no-print">Made with love by your village. 🌿</footer>
+    <button class="help-fab no-print" id="helpFab" aria-label="How this page works">?</button>
   </div>
 
   <!-- ============ Organizer view (open the page with ?organizer) ============ -->
@@ -339,6 +397,12 @@
         <input id="f-link" readonly>
         <div class="actions"><a class="btn primary small" id="f-text" href="#">Text Abby &amp; Connor</a><button class="btn small" id="f-copy">Copy link</button><a class="btn small" id="f-open" href="#" target="_blank">Preview</a></div>
         <p class="ok" id="f-msg"></p>
+      </section>
+
+      <section class="card" id="orgTell">
+        <h2 class="dot">📣 Birth announcement texts</h2>
+        <p class="hint-p">People Abby &amp; Connor (or you) want told when the baby arrives. Tap <b>Text</b> and the announcement is already written. Anyone already texted by you or by Abby &amp; Connor is checked off.</p>
+        <div id="orgContacts"><p class="empty">Loading…</p></div>
       </section>
 
       <section class="card">
@@ -478,6 +542,10 @@ const demoDB = {
   ],
   home: params.get("home") || null,
   coffee: [{ night: 2, name: "Kelsey", drink: "Dutch Bros Golden Eagle", phone: "214-555-0104" }],
+  contacts: [
+    { id: 1, name: "Grandma Sue", phone: "214-555-0001", sent_at: null, sent_by: null },
+    { id: 2, name: "Aunt Kate", phone: "214-555-0002", sent_at: "2026-12-24T18:00:00Z", sent_by: "Abby & Connor" },
+  ],
   notes: [
     { id: 1, name: "Sarah K", kind: "encouragement", message: "You two are going to be the most amazing parents. Sleep when you can, and let us take care of dinner!", created_at: "2026-12-18T02:00:00Z" },
     { id: 2, name: "Marcus", kind: "advice", message: "Say yes to every offer of help. And keep snacks + water wherever you feed the baby.", created_at: "2026-12-18T03:00:00Z" },
@@ -516,6 +584,23 @@ const DB = {
   async orgCoffee(p) { if (DEMO) return [...demoDB.coffee].sort((a, b) => a.night - b.night); return rpc("organizer_coffee", { p_passcode: p }); },
   async coffeeRemove(p, n) { if (DEMO) { demoDB.coffee = demoDB.coffee.filter(r => r.night !== n); return; } return rpc("organizer_coffee_remove", { p_passcode: p, p_night: n }); },
   async orgNotes(p) { if (DEMO) return demoDB.notes; return rpc("organizer_notes", { p_passcode: p }); },
+  async contacts(k) {
+    if (DEMO) return demoDB.contacts;
+    return rpc("contacts_list", { p_key: k });
+  },
+  async contactAdd(k, name, phone) {
+    if (DEMO) { demoDB.contacts.push({ id: Date.now(), name, phone, sent_at: null, sent_by: null }); return; }
+    return rpc("contact_add", { p_key: k, p_name: name, p_phone: phone });
+  },
+  async contactRemove(k, id) { if (DEMO) { demoDB.contacts = demoDB.contacts.filter(c => c.id !== id); return; } return rpc("contact_remove", { p_key: k, p_id: id }); },
+  async contactMark(k, id, sent, by) {
+    if (DEMO) { const c = demoDB.contacts.find(c => c.id === id); if (c) { c.sent_at = sent ? new Date().toISOString() : null; c.sent_by = sent ? by : null; } return; }
+    return api("/rpc/contact_mark", { method: "POST", keepalive: true, body: JSON.stringify({ p_key: k, p_id: id, p_sent: sent, p_by: by }) });
+  },
+  async share(k, a) {
+    if (DEMO) { demoDB.settings = { baby_name: a.p_name, birth_date: a.p_born, birth_weight: a.p_weight, announce_note: a.p_note }; return; }
+    return rpc("share_announcement", { p_key: k, ...a });
+  },
   async noteRemove(p, id) { if (DEMO) { demoDB.notes = demoDB.notes.filter(n => n.id !== id); return; } return rpc("organizer_note_remove", { p_passcode: p, p_id: id }); },
   async claim(row) {
     if (DEMO) { if (demoDB.rows.some(r => r.night === row.night)) throw Object.assign(new Error("taken"), { status: 409 }); demoDB.rows.push(row); return; }
@@ -912,7 +997,7 @@ function renderOrgList(rows) {
 
 const NEED2 = `<p class="empty">Run <b>setup-2.sql</b> in Supabase to turn this on.</p>`;
 async function orgExtras() {
-  if (!ready2) { ["orgCoffee", "orgNotes"].forEach(id => $(id).innerHTML = NEED2); $("f-link").value = "Run setup-2.sql in Supabase first"; return; }
+  if (!ready2) { ["orgCoffee", "orgNotes", "orgContacts"].forEach(id => $(id).innerHTML = NEED2); $("f-link").value = "Run setup-2.sql in Supabase first"; return; }
   try {
     const code = await DB.familyCode(pass), link = `${SITE}?family=${code}${DEMO ? "&demo" : ""}`;
     $("f-link").value = link; $("f-open").href = link;
@@ -922,6 +1007,8 @@ async function orgExtras() {
   } catch { $("f-link").value = "Couldn't load the link."; }
   renderOrgCoffee(await DB.orgCoffee(pass).catch(() => []));
   renderOrgNotes(await DB.orgNotes(pass).catch(() => []));
+  try { await DB.contacts(pass); orgUI = contactsUI($("orgContacts"), pass, "organizer"); }
+  catch { $("orgContacts").innerHTML = `<p class="empty">Run <b>setup-4.sql</b> in Supabase to turn this on.</p>`; }
 }
 
 function coffeeSms(r) {
@@ -970,7 +1057,146 @@ async function saveAnnouncement(clear) {
     ann = { baby_name: a.p_name, birth_date: a.p_born, birth_weight: a.p_weight, announce_note: a.p_note };
     if (clear) ["a-name", "a-born", "a-weight", "a-note"].forEach(id => $(id).value = "");
     $("a-msg").textContent = clear ? "Announcement hidden." : "Saved! It's at the top of the meal train now.";
+    orgUI?.draw();
   } catch { $("a-msg").textContent = "Couldn't save. Try again."; }
+}
+
+/* ---------- Birth announcement texts (on Abby & Connor's page and the organizer page) ---------- */
+const hasNews = () => !!(ann.baby_name || ann.birth_date);
+const smsTo = (phone, body) => `sms:${String(phone).replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
+
+function announceMsg(who, withLinks) {
+  const fam = who === "family", us = fam ? "us" : "them";
+  const facts = [ann.birth_date && `Born ${longDate(ann.birth_date)}`, ann.birth_weight].filter(Boolean).join(" · ");
+  return [
+    `🎉 ${ann.baby_name || babyFirst()} is here!`,
+    facts, ann.announce_note,
+    fam ? "" : `${CONFIG.parents} wanted to make sure you heard the news 💚`,
+    withLinks ? `If you'd like to help, there's a meal train for ${us}: ${SITE}\n\nOr leave ${us} a note: ${SITE}?note` : "",
+    fam ? `Love, ${CONFIG.parents}` : `– ${CONFIG.organizer}`,
+  ].filter(Boolean).join("\n\n");
+}
+
+function contactsUI(el, key, who) {
+  const by = who === "family" ? CONFIG.parents : CONFIG.organizer;
+  el.innerHTML = `
+    <div class="preview-label">The text people will get</div>
+    <div class="preview" data-r="preview"></div>
+    <label class="check"><input type="checkbox" data-r="links"> Include the meal train and note links</label>
+    <div class="actions" style="margin-top:10px"><button class="btn small" data-r="copy">Copy message</button></div>
+    <p class="ok" data-r="msg"></p>
+    <div class="tell-count" data-r="count"></div>
+    <div data-r="list"><p class="empty">Loading…</p></div>
+    <div class="add-row"><input data-r="name" placeholder="Name" autocomplete="off"><input data-r="phone" type="tel" placeholder="Phone number"><button class="btn primary small" data-r="add">+ Add</button></div>
+    <p class="form-error" data-r="err"></p>`;
+  const r = (k) => el.querySelector(`[data-r="${k}"]`);
+  r("links").checked = lsGet("poppy-annlinks") !== "0";
+  let rows = [];
+  const msg = () => announceMsg(who, r("links").checked);
+
+  function draw() {
+    r("preview").textContent = hasNews() ? msg()
+      : `Once the baby's info is filled in ${who === "family" ? "above" : "under Baby announcement"}, the announcement shows up here and the Text buttons turn on.`;
+    const sent = rows.filter(c => c.sent_at).length;
+    r("count").textContent = rows.length ? `${sent} of ${rows.length} told` : "";
+    r("list").innerHTML = rows.length ? rows.map(c => `<div class="contact${c.sent_at ? " done" : ""}">
+        <div class="who"><b>${esc(c.name)}</b><span>${esc(c.phone)}</span>${c.sent_at ? `<span class="sent"> · ✓ Texted by ${esc(c.sent_by || "someone")}</span>` : ""}</div>
+        <div class="btns">${c.sent_at ? `<button class="btn" data-undo="${c.id}">Undo</button>`
+          : hasNews() ? `<a class="btn primary" data-send="${c.id}" href="${esc(smsTo(c.phone, msg()))}">Text</a>` : ""}
+        <button class="xbtn" data-del="${c.id}" aria-label="Remove ${esc(c.name)}">×</button></div></div>`).join("")
+      : `<p class="empty">No one added yet.</p>`;
+    r("list").querySelectorAll("[data-send]").forEach(a => a.onclick = () => {
+      const c = rows.find(x => x.id === +a.dataset.send);
+      c.sent_at = new Date().toISOString(); c.sent_by = by;      // check them off right away
+      DB.contactMark(key, c.id, true, by).catch(() => {});
+      setTimeout(draw, 400);                                     // after Messages opens
+    });
+    r("list").querySelectorAll("[data-undo]").forEach(b => b.onclick = async () => {
+      await DB.contactMark(key, +b.dataset.undo, false, by).catch(() => {}); load();
+    });
+    r("list").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      const c = rows.find(x => x.id === +b.dataset.del);
+      if (!confirm(`Remove ${c.name}?`)) return;
+      await DB.contactRemove(key, c.id).catch(() => {}); load();
+    });
+  }
+  async function load() { try { rows = await DB.contacts(key); draw(); } catch { r("list").innerHTML = `<p class="empty">Couldn't load the list. Try refreshing.</p>`; } }
+  async function add() {
+    const name = r("name").value.trim(), phone = r("phone").value.trim();
+    r("err").textContent = "";
+    if (!name) return void (r("err").textContent = "Add a name.");
+    if (phone.replace(/\D/g, "").length < 10) return void (r("err").textContent = "Add a full phone number.");
+    r("add").disabled = true;
+    try { await DB.contactAdd(key, name.slice(0, 80), phone.slice(0, 40)); r("name").value = ""; r("phone").value = ""; r("name").focus(); await load(); }
+    catch { r("err").textContent = "Couldn't add them. Try again."; }
+    r("add").disabled = false;
+  }
+  r("add").onclick = add;
+  r("phone").onkeydown = (e) => { if (e.key === "Enter") add(); };
+  r("links").onchange = () => { lsSet("poppy-annlinks", r("links").checked ? "1" : "0"); draw(); };
+  r("copy").onclick = async () => {
+    if (!hasNews()) return void (r("msg").textContent = "Fill in the baby's info first.");
+    try { await navigator.clipboard.writeText(msg()); r("msg").textContent = "Copied! Paste it into a group chat or anywhere else."; }
+    catch { r("msg").textContent = "Couldn't copy. Press and hold the message above to copy it."; }
+  };
+  draw(); load();
+  return { load, draw };
+}
+let famUI = null, orgUI = null, famReady = false;
+
+/* What's on Abby & Connor's page, explained. Used by the overview card and the ? button. */
+function guideItems() {
+  const share = !$("famShare").hidden;
+  return [
+    share && ["🎉", "Share the news", "Add the baby's details when you're ready", "When the baby arrives, add the name, birthday and weight (only what you want shared). It shows on the meal train and in the announcement texts.", "famShare"],
+    share && ["📣", "Who should hear the news?", "Pre-written texts for family & friends", `Add people you want to tell. Tap Text next to a name and the announcement is already written. ${CONFIG.organizer} can send them too, and everyone gets checked off so nobody is texted twice.`, "famTell"],
+    ["🍲", "Dinners on the way", "Who's bringing what, and when", "Who's bringing dinner each night, what they're making, and any notes they left for you. Dates update on their own once you're home.", "famMealsCard"],
+    ["💌", "Notes from your village", "Love and advice from your friends", "Encouragement, advice and love from your friends. New ones show up as people write them.", "famNotesCard"],
+    ["🖨️", "Save as PDF / Print", "A keepsake for the baby book", "Turns the birth details and every note into a keepsake for the baby book. The dinners are left off.", "famPrint"],
+  ].filter(Boolean);
+}
+function jumpTo(id) {
+  close();
+  const el = $(id); if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function drawGuide() {
+  $("guideList").innerHTML = guideItems().map(([ic, t, d, , id]) =>
+    `<button class="guide-item short" data-jump="${id}"><span class="gi">${ic}</span><span><b>${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
+  $("guideList").querySelectorAll("[data-jump]").forEach(b => b.onclick = () => jumpTo(b.dataset.jump));
+}
+function openGuide() {
+  $("sheet").innerHTML = `<div class="center">${POPPY()}<h3>How your page works</h3>
+      <p class="hint">Your friends made this for you, ${esc(CONFIG.parents)}. Nothing here is public: only people with this link can see it.</p></div>
+    <div class="guide-list" id="guideDlg" style="margin-top:8px"></div>
+    <p class="hint" style="margin-top:12px">Questions? Text ${esc(CONFIG.organizer)}.</p>
+    <div class="actions"><button class="btn primary" id="x">Got it</button></div>`;
+  $("guideDlg").innerHTML = guideItems().map(([ic, t, , d, id]) =>
+    `<button class="guide-item" data-jump="${id}"><span class="gi">${ic}</span><span><b>${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
+  $("guideDlg").querySelectorAll("[data-jump]").forEach(b => b.onclick = () => jumpTo(b.dataset.jump));
+  $("x").onclick = close;
+  dlg.showModal();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { famUI?.load(); orgUI?.load(); } });
+
+async function initFamilyShare(code) {
+  try { await DB.contacts(code); } catch { return; }          // setup-4.sql hasn't been run yet
+  $("famShare").hidden = false; $("famTell").hidden = false; drawGuide();
+  $("s-name").value = ann.baby_name || ""; $("s-born").value = ann.birth_date || "";
+  $("s-weight").value = ann.birth_weight || ""; $("s-note").value = ann.announce_note || "";
+  $("s-save").onclick = async () => {
+    const a = { p_name: $("s-name").value.trim() || null, p_born: $("s-born").value || null,
+                p_weight: $("s-weight").value.trim() || null, p_note: $("s-note").value.trim() || null };
+    $("s-msg").textContent = "Saving…";
+    try {
+      await DB.share(code, a);
+      Object.assign(ann, { baby_name: a.p_name, birth_date: a.p_born, birth_weight: a.p_weight, announce_note: a.p_note });
+      $("s-msg").textContent = a.p_name || a.p_born ? "Saved! It's on the meal train now, and in the announcement text below. 💚" : "Saved.";
+      famUI?.draw(); loadFamily(code);
+    } catch { $("s-msg").textContent = "Couldn't save. Try again."; }
+  };
+  famUI = contactsUI($("famContacts"), code, "family");
 }
 
 /* ---------- Abby & Connor's page ---------- */
@@ -993,6 +1219,7 @@ async function loadFamily(code) {
       ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
       ${ann.announce_note ? `<p class="bnote">${esc(ann.announce_note)}</p>` : ""}
       <p class="parents">With love for ${esc(CONFIG.parents)}, from your village 🌿</p>`;
+    if (!famReady) { famReady = true; initFamilyShare(code); } else famUI?.load();
     $("famStats").innerHTML = [[d.signups.length, "dinner"], [d.coffee.length, "coffee"], [d.notes.length, "note"]]
       .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}${n === 1 ? "" : "s"}</span></div>`).join("");
     const nights = [...new Set([...d.signups.map(r => r.night), ...d.coffee.map(r => r.night)])].sort((a, b) => a - b);
@@ -1028,6 +1255,10 @@ const notSetUp = !DEMO && CONFIG.SUPABASE_ANON_KEY.includes("YOUR-ANON-KEY");
 if (params.has("family")) {
   $("publicView").hidden = true; $("familyView").hidden = false;
   $("famPrint").onclick = () => window.print();
+  $("helpFab").onclick = openGuide;
+  if (lsGet("poppy-guide-hidden") === "1") $("famGuide").hidden = true;
+  $("guideHide").onclick = () => { $("famGuide").hidden = true; lsSet("poppy-guide-hidden", "1"); };
+  drawGuide();
   loadFamily(params.get("family"));
   setInterval(() => loadFamily(params.get("family")), 60000);
 } else if (params.has("organizer")) {
