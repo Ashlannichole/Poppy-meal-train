@@ -156,7 +156,12 @@
   .chip.taken { background: var(--sage-light); border: 1px solid var(--sage); cursor: default; }
   .chip.mine { background: var(--sage-dark); border-color: var(--sage-dark); color: #fff; }
   .chip.mine b { color: #fff; }
-  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; align-items: stretch; }
+  .quick-card.wide { flex-direction: row; align-items: center; gap: 12px; }
+  .quick-card.wide .q-ic { margin: 0; font-size: 30px; }
+  .quick-card.wide .q-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .quick-card.wide .q-go { margin: 0; padding: 0; white-space: nowrap; }
+  @media (max-width: 420px) { .quick-card.wide .q-go { display: none; } }
+  .quick { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; align-items: stretch; }
   .quick > .quick-card { margin: 0; height: 100%; align-self: stretch; }
   .quick-card { font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px;
                 background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 13px;
@@ -243,14 +248,10 @@
     </section>
 
     <div class="quick" id="quickRow" hidden>
-      <button class="quick-card" id="coffeeBtn">
-        <span class="q-ic">☕</span><b>Bring a coffee</b>
-        <span class="q-sub">Can't do dinner? Abby loves Dutch Bros &amp; 7 Brew</span>
-        <span class="q-go" id="coffeeMeta">Pick a day →</span>
-      </button>
-      <button class="quick-card note" id="noteBtn">
-        <span class="q-ic">💌</span><b>Write a note</b>
-        <span class="q-sub">Encouragement, advice, or just love for Abby &amp; Connor</span>
+      <button class="quick-card note wide" id="noteBtn">
+        <span class="q-ic">💌</span>
+        <span class="q-text"><b>Write Abby &amp; Connor a note</b>
+        <span class="q-sub">Encouragement, advice, or just love. They'll get to keep every note.</span></span>
         <span class="q-go">Write one →</span>
       </button>
     </div>
@@ -631,14 +632,9 @@ function render() {
   $("addBtn").onclick = () => openForm(next);
   $("progressBar").style.width = `${Math.round(claimed / CONFIG.nights * 100)}%`;
 
-  // Coffee + note shortcuts (above the calendar)
+  // Note shortcut (above the calendar)
   $("quickRow").hidden = !ready2;
-  if (ready2) {
-    const nCof = Object.keys(coffee).length;
-    $("coffeeMeta").textContent = nCof ? `${nCof} coffee${nCof > 1 ? "s" : ""} so far · Pick a day →` : "Pick a day →";
-    $("coffeeBtn").onclick = openCoffeePicker;
-    $("noteBtn").onclick = openNote;
-  }
+  if (ready2) $("noteBtn").onclick = openNote;
 
   const rows = Object.values(signups).sort((a, b) => a.night - b.night);
   $("whoList").innerHTML = rows.length
