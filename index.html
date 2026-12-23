@@ -847,12 +847,20 @@ async function orgOpen() {
   }
 }
 
+// The "write a note" section that goes in every homecoming text
+function noteAsk() {
+  return `💌 One more thing: ${CONFIG.parents} would love a note from you! Words of encouragement, your best advice, or just some love. They'll get to keep every one:\n${SITE}?note`;
+}
+
 function smsLink(r) {
   const first = babyFirst(), addr = $("o-addr").value.trim();
   const fmt = (hm) => { let [h, m] = hm.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, "0")}` : `${h}`; };
   const window_ = `${fmt(CONFIG.dropoffStart)}–${fmt(CONFIG.dropoffEnd)} PM`;
   const body = confirmed()
-    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your meal night is ${longDate(dateOf(r.night))}, drop-off ${window_}.${addr ? ` Address: ${addr}.` : ""} Add it to your calendar here: ${SITE}?night=${r.night}${ready2 ? ` And if you'd like, leave ${CONFIG.parents} a note: ${SITE}?note` : ""} Thank you so much! – ${CONFIG.organizer}`
+    ? [`Hi ${firstName(r.name)}! ${first} is home 🎉`,
+       `🍲 Your dinner night is ${longDate(dateOf(r.night))}, drop-off ${window_}.` + (addr ? `\nAddress: ${addr}` : "") + `\nAdd it to your calendar: ${SITE}?night=${r.night}`,
+       ready2 ? noteAsk() : "",
+       `Thank you so much for loving on them! – ${CONFIG.organizer}`].filter(Boolean).join("\n\n")
     : `Hi ${firstName(r.name)}! Thanks for signing up for ${first}'s meal train 🌿 You're on Night ${r.night} (around ${longDate(dateOf(r.night))}). I'll text you the exact date once ${first} is home! – ${CONFIG.organizer}`;
   return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
 }
@@ -899,7 +907,10 @@ async function orgExtras() {
 function coffeeSms(r) {
   const first = babyFirst(), addr = $("o-addr").value.trim();
   const body = confirmed()
-    ? `Hi ${firstName(r.name)}! ${first} is home 🎉 Your coffee drop is ${longDate(dateOf(r.night))} (mornings are perfect).${addr ? ` Address: ${addr}.` : ""} If you'd like, leave ${CONFIG.parents} a note too: ${SITE}?note Thank you! – ${CONFIG.organizer}`
+    ? [`Hi ${firstName(r.name)}! ${first} is home 🎉`,
+       `☕ Your coffee drop is ${longDate(dateOf(r.night))} (mornings are perfect).` + (addr ? `\nAddress: ${addr}` : ""),
+       noteAsk(),
+       `Thank you! – ${CONFIG.organizer}`].join("\n\n")
     : `Hi ${firstName(r.name)}! Thanks for signing up for a coffee drop ☕ You're on day ${r.night} home (around ${longDate(dateOf(r.night))}). I'll text you the exact day once ${first} is home! – ${CONFIG.organizer}`;
   return `sms:${(r.phone || "").replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(body)}`;
 }
