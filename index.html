@@ -206,11 +206,30 @@
                      color: var(--sage-dark); background: var(--sage-light); border-radius: 99px; padding: 2px 9px; margin-bottom: 6px; }
   .note-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
   .note-item .from { margin-top: 8px; font-family: "Fraunces", serif; font-style: italic; color: var(--muted); }
+  .print-only { display: none; }
+  .birth-card { text-align: center; padding: 6px 10px 22px; margin-bottom: 18px; border-bottom: 1.5px dashed var(--sage); }
+  .birth-card .welcome { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sage-dark); margin: 0; }
+  .birth-card .bname { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 500; font-size: 46px; line-height: 1.05;
+                       color: var(--sage-dark); margin: 6px 0 12px; }
+  .birth-card .facts { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .birth-card .fact { border: 1px solid var(--line); border-radius: 14px; padding: 8px 16px; min-width: 120px; background: #fff; }
+  .birth-card .fact span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .birth-card .fact b { font-family: "Fraunces", Georgia, serif; font-size: 18px; font-weight: 600; }
+  .birth-card .bnote { margin: 12px auto 0; max-width: 440px; font-style: italic; }
+  .birth-card .parents { margin: 12px 0 0; color: var(--muted); }
   @media print {
-    body { background: #fff; }
-    .no-print, dialog { display: none !important; }
-    .card, .note-item, .stat { box-shadow: none; break-inside: avoid; }
-    .wrap { padding-top: 0; }
+    @page { margin: 14mm; }
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print, dialog, #babyName, h1, .nickname, .sub, .eyebrow { display: none !important; }
+    header { margin-bottom: 0; }
+    .print-only { display: block; }
+    .card, .note-item, .stat { box-shadow: none; }
+    .note-item, .birth-card { break-inside: avoid; }
+    .notes-card { border: none; background: none; padding: 0; }
+    .notes-card h2 { justify-content: center; font-size: 22px; margin-bottom: 14px; }
+    .notes-card h2::before { display: none; }
+    .notes-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .wrap { padding-top: 0; max-width: none; }
   }
 
   @media (max-width: 380px) {
@@ -270,12 +289,13 @@
 
   <!-- ============ Abby & Connor's page (open with ?family=CODE) ============ -->
   <div id="familyView" hidden>
-    <div id="famStats" class="stats"></div>
-    <section class="card">
+    <section class="birth-card print-only" id="famBirth"></section>
+    <div id="famStats" class="stats no-print"></div>
+    <section class="card no-print">
       <h2 class="dot">Dinners on the way</h2>
       <div id="famMeals"><p class="empty">Loading…</p></div>
     </section>
-    <section class="card">
+    <section class="card notes-card">
       <h2 class="dot">Notes from your village</h2>
       <div id="famNotes"><p class="empty">Loading…</p></div>
     </section>
@@ -963,6 +983,16 @@ async function loadFamily(code) {
     renderHeader();
     $("eyebrow").textContent = `For ${CONFIG.parents}`;
     $("subtitle").textContent = `Your village can't wait to take care of you. Here's everyone who's bringing dinner, plus notes from people who love you.`;
+    const nm = ann.baby_name || CONFIG.babyName;
+    const facts = [
+      ann.birth_date && ["Born", longDate(ann.birth_date)],
+      ann.birth_weight && ["Weight", ann.birth_weight],
+      homecoming && ["Home on", longDate(homecoming)],
+    ].filter(Boolean);
+    $("famBirth").innerHTML = `<p class="welcome">Welcome to the world</p><div class="bname">${esc(nm)}</div>
+      ${facts.length ? `<div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
+      ${ann.announce_note ? `<p class="bnote">${esc(ann.announce_note)}</p>` : ""}
+      <p class="parents">With love for ${esc(CONFIG.parents)}, from your village 🌿</p>`;
     $("famStats").innerHTML = [[d.signups.length, "dinner"], [d.coffee.length, "coffee"], [d.notes.length, "note"]]
       .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}${n === 1 ? "" : "s"}</span></div>`).join("");
     const nights = [...new Set([...d.signups.map(r => r.night), ...d.coffee.map(r => r.night)])].sort((a, b) => a - b);
