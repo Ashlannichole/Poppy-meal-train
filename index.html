@@ -489,6 +489,12 @@ const longDate = (s) => { const d = parseDay(s); return `${DOW_LONG[d.getDay()]}
 const shortDate = (s) => { const d = parseDay(s); return `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`; };
 // Tappable phone number: opens Messages on phones
 const orgPhoneLink = () => `<a href="sms:${CONFIG.organizerPhone.replace(/[^\d+]/g, "")}" style="color:var(--sage-dark);font-weight:700;white-space:nowrap">${esc(CONFIG.organizerPhone)}</a>`;
+// "is home", "comes home tomorrow, Wednesday, December 30", or "comes home Friday, January 2"
+function homeWhen() {
+  const d = daysBetween(isoDay(new Date()), homecoming);
+  return d <= 0 ? "is home" : d === 1 ? `comes home tomorrow, ${longDate(homecoming)}` : `comes home ${longDate(homecoming)}`;
+}
+const isHomeYet = () => daysBetween(isoDay(new Date()), homecoming) <= 0;
 const firstName = (n) => String(n).trim().split(/\s+/)[0];
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -680,7 +686,7 @@ function myNights() {
 function renderBanners() {
   const first = babyFirst();
   $("subtitle").textContent = confirmed()
-    ? `${first} is here and home! Pick a night to drop off dinner.`
+    ? (isHomeYet() ? `${first} is here and home! Pick a night to drop off dinner.` : `${first} is here and ${homeWhen()}! Pick a night to drop off dinner.`)
     : `${first} is due ${MON_LONG[parseDay(CONFIG.dueDate).getMonth()]} ${parseDay(CONFIG.dueDate).getDate()}. Pick a night to drop off dinner once they're home and settling in.`;
 
   const born = ann.baby_name || ann.birth_date
@@ -688,7 +694,7 @@ function renderBanners() {
        <span class="muted">${esc([ann.birth_date && `Born ${longDate(ann.birth_date)}`, ann.birth_weight].filter(Boolean).join(" · "))}</span>
        ${ann.announce_note ? `<span>${esc(ann.announce_note)}</span>` : ""}</div>` : "";
   $("statusBanner").innerHTML = born + (confirmed()
-    ? `<div class="banner home">${POPPY(28, "ic")}<div><b>${esc(first)} is home! 🎉</b>Night 1 was ${esc(longDate(homecoming))}. The dates below are final.</div></div>`
+    ? `<div class="banner home">${POPPY(28, "ic")}<div><b>${esc(first)} ${esc(isHomeYet() ? "is home" : homeWhen().replace(/, .*/, ""))}! 🎉</b>Night 1 ${isHomeYet() ? "was" : "is"} ${esc(longDate(homecoming))}. The dates below are final.</div></div>`
     : `<div class="banner est">${CAL_IC}<div><b>How this works</b>Sign up for a night: Night 1 is ${esc(first)}'s first night home. Dates are estimates for now. When ${esc(first)} arrives, every date updates automatically and ${esc(CONFIG.organizer)} will text you yours.</div></div>`);
 
   const mine = myNights();
@@ -971,7 +977,7 @@ function smsLink(r) {
   const fmt = (hm) => { let [h, m] = hm.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, "0")}` : `${h}`; };
   const window_ = `${fmt(CONFIG.dropoffStart)}–${fmt(CONFIG.dropoffEnd)} PM`;
   const body = confirmed()
-    ? [`Hi ${firstName(r.name)}! ${first} is home 🎉`,
+    ? [`Hi ${firstName(r.name)}! ${first} ${homeWhen()}! 🎉`,
        `🍲 Your dinner night is ${longDate(dateOf(r.night))}, drop-off ${window_}.` + (addr ? `\nAddress: ${addr}` : "") + `\nAdd it to your calendar: ${SITE}?night=${r.night}`,
        ready2 ? noteAsk() : "",
        `Thank you so much for loving on them! – ${CONFIG.organizer}`].filter(Boolean).join("\n\n")
@@ -1023,7 +1029,7 @@ async function orgExtras() {
 function coffeeSms(r) {
   const first = babyFirst(), addr = $("o-addr").value.trim();
   const body = confirmed()
-    ? [`Hi ${firstName(r.name)}! ${first} is home 🎉`,
+    ? [`Hi ${firstName(r.name)}! ${first} ${homeWhen()}! 🎉`,
        `☕ Your coffee drop is ${longDate(dateOf(r.night))} (mornings are perfect).` + (addr ? `\nAddress: ${addr}` : ""),
        noteAsk(),
        `Thank you! – ${CONFIG.organizer}`].join("\n\n")
