@@ -471,6 +471,7 @@ const CONFIG = {
   dropoffEnd: "18:30",
   timezone: "America/Chicago",
   organizer: "Ashlan",
+  organizerPhone: "817-726-7327",
 };
 /* ===================================================================== */
 
@@ -486,6 +487,8 @@ const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); r
 const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 86400000);
 const longDate = (s) => { const d = parseDay(s); return `${DOW_LONG[d.getDay()]}, ${MON_LONG[d.getMonth()]} ${d.getDate()}`; };
 const shortDate = (s) => { const d = parseDay(s); return `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`; };
+// Tappable phone number: opens Messages on phones
+const orgPhoneLink = () => `<a href="sms:${CONFIG.organizerPhone.replace(/[^\d+]/g, "")}" style="color:var(--sage-dark);font-weight:700;white-space:nowrap">${esc(CONFIG.organizerPhone)}</a>`;
 const firstName = (n) => String(n).trim().split(/\s+/)[0];
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -664,7 +667,7 @@ function renderHeader() {
   $("eyebrow").textContent = `A meal train for ${CONFIG.parents}`;
   $("detailsList").innerHTML = CONFIG.details.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   $("note").textContent = CONFIG.note;
-  $("footer").textContent = `Need to swap your night or have a question? Text ${CONFIG.organizer}.`;
+  $("footer").innerHTML = `Need to swap your night or have a question? Text ${esc(CONFIG.organizer)} at ${orgPhoneLink()}.`;
   if (CONFIG.photo) { $("photo").src = CONFIG.photo; $("photo").hidden = false; $("sprig").hidden = true; }
 }
 
@@ -1176,7 +1179,7 @@ function openGuide() {
   $("sheet").innerHTML = `<div class="center">${POPPY()}<h3>How your page works</h3>
       <p class="hint">Your friends made this for you, ${esc(CONFIG.parents)}. Nothing here is public: only people with this link can see it.</p></div>
     <div class="guide-list" id="guideDlg" style="margin-top:8px"></div>
-    <p class="hint" style="margin-top:12px">Questions? Text ${esc(CONFIG.organizer)}.</p>
+    <p class="hint" style="margin-top:12px">Questions? Text ${esc(CONFIG.organizer)} at ${orgPhoneLink()}.</p>
     <div class="actions"><button class="btn primary" id="x">Got it</button></div>`;
   $("guideDlg").innerHTML = guideItems().map(([ic, t, , d, id]) =>
     `<button class="guide-item" data-jump="${id}"><span class="gi">${ic}</span><span><b>${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
